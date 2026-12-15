@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
                         View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         );
 
-        // Connect XML with Java
+        // Connect XML views
         cardCustomer = findViewById(R.id.cardCustomer);
         cardOwner = findViewById(R.id.cardOwner);
 
@@ -51,25 +51,27 @@ public class MainActivity extends AppCompatActivity {
         txtSignIn = findViewById(R.id.txtSignIn);
         btnContinue = findViewById(R.id.btnContinue);
 
-        // Initially no role is selected
+        // Initial state: no role selected
         btnContinue.setEnabled(false);
         btnContinue.setAlpha(0.5f);
 
-        cardCustomer.setOnClickListener(v ->
-                selectRole("Customer")
-        );
+        // Customer role
+        cardCustomer.setOnClickListener(v -> {
+            selectRole("Customer");
+        });
 
-        cardOwner.setOnClickListener(v ->
-                selectRole("Owner")
-        );
+        // Owner role
+        cardOwner.setOnClickListener(v -> {
+            selectRole("Owner");
+        });
 
-        // Continue to registration
+        // New user registration
         btnContinue.setOnClickListener(v -> {
 
             if (selectedRole.isEmpty()) {
                 Toast.makeText(
                         MainActivity.this,
-                        "Please select a role",
+                        "Please choose a role",
                         Toast.LENGTH_SHORT
                 ).show();
                 return;
@@ -93,14 +95,17 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Login comes next
-        txtSignIn.setOnClickListener(v ->
-                Toast.makeText(
-                        MainActivity.this,
-                        "Login screen will be added next.",
-                        Toast.LENGTH_SHORT
-                ).show()
-        );
+        // Existing user: open Login directly
+        // No Customer/Owner selection required
+        txtSignIn.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    LoginActivity.class
+            );
+
+            startActivity(intent);
+        });
     }
 
     private void selectRole(String role) {
