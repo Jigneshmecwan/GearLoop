@@ -12,6 +12,9 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+
+
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -58,15 +61,13 @@ public class LoginActivity extends AppCompatActivity {
         txtBack.setOnClickListener(v -> finish());
 
         txtForgotPassword.setOnClickListener(v -> {
-            Intent intent = new Intent(
+            startActivity(new Intent(
                     LoginActivity.this,
                     ForgotPasswordActivity.class
-            );
-            startActivity(intent);
+            ));
         });
 
         txtRegister.setOnClickListener(v -> {
-            // Return to Welcome to choose a registration role.
             Intent intent = new Intent(
                     LoginActivity.this,
                     MainActivity.class
@@ -88,7 +89,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            edtEmail.setError("Enter a valid email");
+            edtEmail.setError("Enter a valid email address");
             edtEmail.requestFocus();
             return;
         }
@@ -106,9 +107,8 @@ public class LoginActivity extends AppCompatActivity {
 
                     if (!task.isSuccessful()) {
                         setLoading(false);
-
                         Toast.makeText(
-                                LoginActivity.this,
+                                this,
                                 "Login failed. Check your email and password.",
                                 Toast.LENGTH_LONG
                         ).show();
@@ -121,29 +121,31 @@ public class LoginActivity extends AppCompatActivity {
                         setLoading(false);
                         Toast.makeText(
                                 this,
-                                "Unable to load user account.",
-                                Toast.LENGTH_SHORT
+                                "Unable to load your account.",
+                                Toast.LENGTH_LONG
                         ).show();
                         return;
                     }
 
-                    loadUserRole(user.getUid());
+                    loadUserProfile(user.getUid());
                 });
     }
 
-    private void loadUserRole(String uid) {
+    private void loadUserProfile(String uid) {
 
         usersReference.child(uid).addListenerForSingleValueEvent(
                 new ValueEventListener() {
 
                     @Override
-                    public void onDataChange(DataSnapshot snapshot) {
+                    public void onDataChange(
+                            @NonNull DataSnapshot snapshot) {
+
                         setLoading(false);
 
                         if (!snapshot.exists()) {
                             Toast.makeText(
                                     LoginActivity.this,
-                                    "User profile not found in database.",
+                                    "User profile not found.",
                                     Toast.LENGTH_LONG
                             ).show();
                             return;
@@ -155,8 +157,21 @@ public class LoginActivity extends AppCompatActivity {
                         String name = snapshot.child("name")
                                 .getValue(String.class);
 
-                        if (!"Customer".equals(role)
-                                && !"Owner".equals(role)) {
+                        Intent intent;
+
+                        if ("Customer".equals(role)) {
+                            intent = new Intent(
+                                    LoginActivity.this,
+                                    CustomerDashboardActivity.class
+                            );
+
+                        } else if ("Owner".equals(role)) {
+                            intent = new Intent(
+                                    LoginActivity.this,
+                                    DashboardActivity.class
+                            );
+
+                        } else {
                             Toast.makeText(
                                     LoginActivity.this,
                                     "Invalid account role.",
@@ -165,20 +180,21 @@ public class LoginActivity extends AppCompatActivity {
                             return;
                         }
 
-                        Intent intent = new Intent(
-                                LoginActivity.this,
-                                DashboardActivity.class
-                        );
-
                         intent.putExtra("userRole", role);
                         intent.putExtra("userName", name);
+
+                        intent.setFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK |
+                                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        );
 
                         startActivity(intent);
                         finish();
                     }
 
                     @Override
-                    public void onCancelled(DatabaseError error) {
+                    public void onCancelled(
+                            @NonNull DatabaseError error) {
                         setLoading(false);
 
                         Toast.makeText(
@@ -193,7 +209,9 @@ public class LoginActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         btnLogin.setEnabled(!loading);
-        btnLogin.setText(loading ? "Signing in..." : "Sign In");
+        btnLogin.setText(
+                loading ? "Signing in..." : "Sign In"
+        );
         progressLogin.setVisibility(
                 loading ? View.VISIBLE : View.GONE
         );
