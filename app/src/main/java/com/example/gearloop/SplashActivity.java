@@ -34,49 +34,77 @@ public class SplashActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(0xFF061A3C);
         getWindow().setNavigationBarColor(0xFF1976D2);
 
+        // Connect splash animation views
         View content = findViewById(R.id.splashContent);
         View logo = findViewById(R.id.logoContainer);
 
         content.setAlpha(0f);
+
         logo.setScaleX(0.75f);
         logo.setScaleY(0.75f);
 
+        // Fade-in animation
         ObjectAnimator fadeIn = ObjectAnimator.ofFloat(
-                content, "alpha", 0f, 1f
+                content,
+                "alpha",
+                0f,
+                1f
         );
 
+        // Scale animations
         ObjectAnimator scaleX = ObjectAnimator.ofFloat(
-                logo, "scaleX", 0.75f, 1f
+                logo,
+                "scaleX",
+                0.75f,
+                1f
         );
 
         ObjectAnimator scaleY = ObjectAnimator.ofFloat(
-                logo, "scaleY", 0.75f, 1f
+                logo,
+                "scaleY",
+                0.75f,
+                1f
         );
 
         AnimatorSet animation = new AnimatorSet();
-        animation.playTogether(fadeIn, scaleX, scaleY);
+
+        animation.playTogether(
+                fadeIn,
+                scaleX,
+                scaleY
+        );
+
         animation.setDuration(950);
+
         animation.setInterpolator(
                 new DecelerateInterpolator()
         );
+
         animation.start();
 
-        // Keep the splash visible for 3 seconds
-        handler.postDelayed(this::checkLoginStatus, 3000);
+        // Keep splash screen visible for 3 seconds
+        handler.postDelayed(
+                this::checkLoginStatus,
+                3000
+        );
     }
 
     private void checkLoginStatus() {
 
+        // Check Firebase Authentication session
         FirebaseUser user =
                 FirebaseAuth.getInstance().getCurrentUser();
 
         if (user == null) {
-            // No active session: show Welcome
+
+            // User is not signed in
+            // Open Welcome screen
             openScreen(MainActivity.class);
             return;
         }
 
-        // Active session: retrieve the permanent account role
+        // User is already signed in
+        // Read account role from Realtime Database
         FirebaseDatabase.getInstance()
                 .getReference("users")
                 .child(user.getUid())
@@ -96,32 +124,39 @@ public class SplashActivity extends AppCompatActivity {
                                 Intent intent;
 
                                 if ("Customer".equals(role)) {
+
                                     intent = new Intent(
                                             SplashActivity.this,
                                             CustomerDashboardActivity.class
                                     );
 
                                 } else if ("Owner".equals(role)) {
+
+                                    // New Owner Dashboard
                                     intent = new Intent(
                                             SplashActivity.this,
-                                            DashboardActivity.class
+                                            OwnerDashboardActivity.class
                                     );
 
                                 } else {
-                                    // Session exists but profile is invalid
+
                                     FirebaseAuth.getInstance().signOut();
+
                                     Toast.makeText(
                                             SplashActivity.this,
                                             "Account profile unavailable. Please sign in.",
                                             Toast.LENGTH_LONG
                                     ).show();
+
                                     openScreen(LoginActivity.class);
                                     return;
                                 }
 
+                                // Pass user information
                                 intent.putExtra("userRole", role);
                                 intent.putExtra("userName", name);
 
+                                // Clear Splash from back stack
                                 intent.setFlags(
                                         Intent.FLAG_ACTIVITY_NEW_TASK |
                                                 Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -137,10 +172,12 @@ public class SplashActivity extends AppCompatActivity {
 
                                 Toast.makeText(
                                         SplashActivity.this,
-                                        "Could not load profile. Try signing in.",
+                                        "Could not load profile. Please try again.",
                                         Toast.LENGTH_LONG
                                 ).show();
 
+                                // Keep Firebase session intact
+                                // User can try again through Login
                                 openScreen(LoginActivity.class);
                             }
                         }
@@ -149,7 +186,10 @@ public class SplashActivity extends AppCompatActivity {
 
     private void openScreen(Class<?> destination) {
 
-        Intent intent = new Intent(this, destination);
+        Intent intent = new Intent(
+                SplashActivity.this,
+                destination
+        );
 
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |

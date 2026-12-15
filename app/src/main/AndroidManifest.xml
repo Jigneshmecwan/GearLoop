@@ -15,7 +15,6 @@
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
@@ -41,13 +40,18 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".DashboardActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".CustomerDashboardActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".OwnerDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
 
     </application>
 
