@@ -53,12 +53,9 @@ public class RegisterActivity extends AppCompatActivity {
         edtEmail = findViewById(R.id.edtEmail);
         edtCity = findViewById(R.id.edtCity);
         edtPassword = findViewById(R.id.edtPassword);
-        edtConfirmPassword =
-                findViewById(R.id.edtConfirmPassword);
+        edtConfirmPassword = findViewById(R.id.edtConfirmPassword);
 
-        txtSelectedRole =
-                findViewById(R.id.txtSelectedRole);
-
+        txtSelectedRole = findViewById(R.id.txtSelectedRole);
         txtLogin = findViewById(R.id.txtLogin);
         txtBack = findViewById(R.id.txtBack);
 
@@ -67,24 +64,19 @@ public class RegisterActivity extends AppCompatActivity {
         // Initialize Firebase
         firebaseAuth = FirebaseAuth.getInstance();
 
-        usersReference = FirebaseDatabase.getInstance()
+        usersReference = FirebaseDatabase
+                .getInstance()
                 .getReference("users");
 
-        // Get role selected on Welcome screen
+        // Get the role selected on the Welcome screen
         SharedPreferences preferences =
-                getSharedPreferences(
-                        "GearLoopPrefs",
-                        MODE_PRIVATE
-                );
+                getSharedPreferences("GearLoopPrefs", MODE_PRIVATE);
 
-        selectedRole = preferences.getString(
-                "selectedRole",
-                ""
-        );
+        selectedRole = preferences.getString("selectedRole", "");
 
-        // Validate role
-        if (!"Customer".equals(selectedRole)
-                && !"Owner".equals(selectedRole)) {
+        // Only allow the two supported roles
+        if (!selectedRole.equals("Customer")
+                && !selectedRole.equals("Owner")) {
 
             Toast.makeText(
                     this,
@@ -96,111 +88,66 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Display account role
-        if ("Customer".equals(selectedRole)) {
-
-            txtSelectedRole.setText(
-                    "Customer — Rent Equipment"
-            );
-
+        if (selectedRole.equals("Customer")) {
+            txtSelectedRole.setText("Customer — Rent Equipment");
         } else {
-
-            txtSelectedRole.setText(
-                    "Owner — List Equipment"
-            );
+            txtSelectedRole.setText("Owner — List Equipment");
         }
 
-        // Create Account button
-        btnRegister.setOnClickListener(
-                v -> registerUser()
-        );
+        // Register button
+        btnRegister.setOnClickListener(v -> registerUser());
 
-        // Back to Welcome
+        // Return to Welcome
         txtBack.setOnClickListener(v -> finish());
 
-        // Existing account: Sign In directly
-        txtLogin.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    RegisterActivity.this,
-                    LoginActivity.class
-            );
-
-            startActivity(intent);
-            finish();
-        });
+        // Login screen is our next stage
+        txtLogin.setOnClickListener(v ->
+                Toast.makeText(
+                        RegisterActivity.this,
+                        "Login screen will be added next.",
+                        Toast.LENGTH_SHORT
+                ).show()
+        );
     }
 
     private void registerUser() {
 
-        String name = edtName.getText()
-                .toString().trim();
+        String name = edtName.getText().toString().trim();
+        String email = edtEmail.getText().toString().trim();
+        String city = edtCity.getText().toString().trim();
 
-        String email = edtEmail.getText()
-                .toString().trim();
-
-        String city = edtCity.getText()
-                .toString().trim();
-
-        String password = edtPassword.getText()
-                .toString();
+        String password =
+                edtPassword.getText().toString();
 
         String confirmPassword =
                 edtConfirmPassword.getText().toString();
 
-        // Validate full name
+        // 1. Check empty fields
         if (TextUtils.isEmpty(name)) {
-
             edtName.setError("Please enter your name");
             edtName.requestFocus();
             return;
         }
 
-        // Validate email
         if (TextUtils.isEmpty(email)) {
-
             edtEmail.setError("Please enter your email");
             edtEmail.requestFocus();
             return;
         }
 
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-
-            edtEmail.setError(
-                    "Enter a valid email address"
-            );
-            edtEmail.requestFocus();
-            return;
-        }
-
-        // Validate city
         if (TextUtils.isEmpty(city)) {
-
             edtCity.setError("Please enter your city");
             edtCity.requestFocus();
             return;
         }
 
-        // Validate password
         if (TextUtils.isEmpty(password)) {
-
             edtPassword.setError("Please enter a password");
             edtPassword.requestFocus();
             return;
         }
 
-        if (password.length() < 6) {
-
-            edtPassword.setError(
-                    "Password must have at least 6 characters"
-            );
-            edtPassword.requestFocus();
-            return;
-        }
-
-        // Confirm password
         if (TextUtils.isEmpty(confirmPassword)) {
-
             edtConfirmPassword.setError(
                     "Please confirm your password"
             );
@@ -208,8 +155,24 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        if (!password.equals(confirmPassword)) {
+        // 2. Validate email
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            edtEmail.setError("Enter a valid email address");
+            edtEmail.requestFocus();
+            return;
+        }
 
+        // 3. Validate password length
+        if (password.length() < 6) {
+            edtPassword.setError(
+                    "Password must have at least 6 characters"
+            );
+            edtPassword.requestFocus();
+            return;
+        }
+
+        // 4. Check passwords match
+        if (!password.equals(confirmPassword)) {
             edtConfirmPassword.setError(
                     "Passwords do not match"
             );
@@ -217,29 +180,24 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        // Prevent duplicate registration taps
+        // Prevent repeated taps during registration
         btnRegister.setEnabled(false);
         btnRegister.setText("Creating account...");
 
-        // Create user in Firebase Authentication
+        // 5. Create Firebase Authentication account
         firebaseAuth
-                .createUserWithEmailAndPassword(
-                        email,
-                        password
-                )
+                .createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
 
                     if (!task.isSuccessful()) {
-
-                        resetRegisterButton();
+                        btnRegister.setEnabled(true);
+                        btnRegister.setText("Create Account");
 
                         String message = "Registration failed";
 
                         if (task.getException() != null
                                 && task.getException().getMessage() != null) {
-
-                            message = task.getException()
-                                    .getMessage();
+                            message = task.getException().getMessage();
                         }
 
                         Toast.makeText(
@@ -255,11 +213,11 @@ public class RegisterActivity extends AppCompatActivity {
                             firebaseAuth.getCurrentUser();
 
                     if (user == null) {
-
-                        resetRegisterButton();
+                        btnRegister.setEnabled(true);
+                        btnRegister.setText("Create Account");
 
                         Toast.makeText(
-                                RegisterActivity.this,
+                                this,
                                 "Account created, but user was not found.",
                                 Toast.LENGTH_LONG
                         ).show();
@@ -268,90 +226,55 @@ public class RegisterActivity extends AppCompatActivity {
 
                     String uid = user.getUid();
 
-                    // Prepare Realtime Database profile
-                    Map<String, Object> userData =
-                            new HashMap<>();
+                    // 6. Prepare user profile
+                    Map<String, Object> userData = new HashMap<>();
 
                     userData.put("name", name);
                     userData.put("email", email);
                     userData.put("city", city);
                     userData.put("role", selectedRole);
+                    userData.put("createdAt",
+                            System.currentTimeMillis());
 
-                    userData.put(
-                            "createdAt",
-                            System.currentTimeMillis()
-                    );
+                    // Never save the password in Realtime Database
 
-                    // Passwords are never saved to the database
-
-                    // Save user profile
+                    // 7. Save the role and profile to Firebase
                     usersReference.child(uid)
                             .setValue(userData)
                             .addOnCompleteListener(databaseTask -> {
 
-                                resetRegisterButton();
+                                btnRegister.setEnabled(true);
+                                btnRegister.setText("Create Account");
 
                                 if (databaseTask.isSuccessful()) {
 
                                     Toast.makeText(
                                             RegisterActivity.this,
                                             "Account created successfully!",
-                                            Toast.LENGTH_SHORT
+                                            Toast.LENGTH_LONG
                                     ).show();
 
-                                    // Open dashboard based on account role
-                                    openDashboard(name);
+                                    // Temporary return to Welcome.
+                                    // Role-based dashboard comes later.
+                                    Intent intent = new Intent(
+                                            RegisterActivity.this,
+                                            MainActivity.class
+                                    );
+
+                                    startActivity(intent);
+                                    finish();
 
                                 } else {
 
                                     Toast.makeText(
                                             RegisterActivity.this,
-                                            "Account created, but profile "
-                                                    + "could not be saved. "
-                                                    + "Check Firebase database rules.",
+                                            "Authentication account created, "
+                                                    + "but profile could not be saved. "
+                                                    + "Check database rules and connection.",
                                             Toast.LENGTH_LONG
                                     ).show();
                                 }
                             });
                 });
-    }
-
-    private void openDashboard(String name) {
-
-        Intent intent;
-
-        if ("Customer".equals(selectedRole)) {
-
-            // Customer account
-            intent = new Intent(
-                    RegisterActivity.this,
-                    CustomerDashboardActivity.class
-            );
-
-        } else {
-
-            // Owner account
-            intent = new Intent(
-                    RegisterActivity.this,
-                    OwnerDashboardActivity.class
-            );
-        }
-
-        intent.putExtra("userName", name);
-        intent.putExtra("userRole", selectedRole);
-
-        intent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
-
-        startActivity(intent);
-        finish();
-    }
-
-    private void resetRegisterButton() {
-
-        btnRegister.setEnabled(true);
-        btnRegister.setText("Create Account");
     }
 }

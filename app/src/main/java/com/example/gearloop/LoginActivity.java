@@ -12,7 +12,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -41,7 +40,6 @@ public class LoginActivity extends AppCompatActivity {
         getWindow().setStatusBarColor(0xFFF7FAFF);
         getWindow().setNavigationBarColor(0xFFF7FAFF);
 
-        // Connect XML views
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);
         btnLogin = findViewById(R.id.btnLogin);
@@ -50,19 +48,15 @@ public class LoginActivity extends AppCompatActivity {
         txtRegister = findViewById(R.id.txtRegister);
         progressLogin = findViewById(R.id.progressLogin);
 
-        // Initialize Firebase
         firebaseAuth = FirebaseAuth.getInstance();
 
         usersReference = FirebaseDatabase.getInstance()
                 .getReference("users");
 
-        // Sign In
         btnLogin.setOnClickListener(v -> loginUser());
 
-        // Back button
         txtBack.setOnClickListener(v -> finish());
 
-        // Forgot Password
         txtForgotPassword.setOnClickListener(v -> {
             Intent intent = new Intent(
                     LoginActivity.this,
@@ -71,8 +65,8 @@ public class LoginActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        // Create Account
         txtRegister.setOnClickListener(v -> {
+            // Return to Welcome to choose a registration role.
             Intent intent = new Intent(
                     LoginActivity.this,
                     MainActivity.class
@@ -87,7 +81,6 @@ public class LoginActivity extends AppCompatActivity {
         String email = edtEmail.getText().toString().trim();
         String password = edtPassword.getText().toString();
 
-        // Validate email
         if (TextUtils.isEmpty(email)) {
             edtEmail.setError("Enter your email");
             edtEmail.requestFocus();
@@ -95,12 +88,11 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            edtEmail.setError("Enter a valid email address");
+            edtEmail.setError("Enter a valid email");
             edtEmail.requestFocus();
             return;
         }
 
-        // Validate password
         if (TextUtils.isEmpty(password)) {
             edtPassword.setError("Enter your password");
             edtPassword.requestFocus();
@@ -109,7 +101,6 @@ public class LoginActivity extends AppCompatActivity {
 
         setLoading(true);
 
-        // Firebase Authentication
         firebaseAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
 
@@ -124,117 +115,85 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
 
-                    FirebaseUser user =
-                            firebaseAuth.getCurrentUser();
+                    FirebaseUser user = firebaseAuth.getCurrentUser();
 
                     if (user == null) {
                         setLoading(false);
-
                         Toast.makeText(
-                                LoginActivity.this,
-                                "Unable to load your account.",
-                                Toast.LENGTH_LONG
+                                this,
+                                "Unable to load user account.",
+                                Toast.LENGTH_SHORT
                         ).show();
                         return;
                     }
 
-                    // Get Customer or Owner role from database
-                    loadUserProfile(user.getUid());
+                    loadUserRole(user.getUid());
                 });
     }
 
-    private void loadUserProfile(String uid) {
+    private void loadUserRole(String uid) {
 
-        usersReference.child(uid)
-                .addListenerForSingleValueEvent(
-                        new ValueEventListener() {
+        usersReference.child(uid).addListenerForSingleValueEvent(
+                new ValueEventListener() {
 
-                            @Override
-                            public void onDataChange(
-                                    @NonNull DataSnapshot snapshot) {
+                    @Override
+                    public void onDataChange(DataSnapshot snapshot) {
+                        setLoading(false);
 
-                                setLoading(false);
-
-                                if (!snapshot.exists()) {
-                                    Toast.makeText(
-                                            LoginActivity.this,
-                                            "User profile not found in database.",
-                                            Toast.LENGTH_LONG
-                                    ).show();
-                                    return;
-                                }
-
-                                String role = snapshot.child("role")
-                                        .getValue(String.class);
-
-                                String name = snapshot.child("name")
-                                        .getValue(String.class);
-
-                                Intent intent;
-
-                                if ("Customer".equals(role)) {
-
-                                    // Customer Dashboard
-                                    intent = new Intent(
-                                            LoginActivity.this,
-                                            CustomerDashboardActivity.class
-                                    );
-
-                                } else if ("Owner".equals(role)) {
-
-                                    // New Owner Dashboard
-                                    intent = new Intent(
-                                            LoginActivity.this,
-                                            OwnerDashboardActivity.class
-                                    );
-
-                                } else {
-
-                                    Toast.makeText(
-                                            LoginActivity.this,
-                                            "Invalid account role.",
-                                            Toast.LENGTH_LONG
-                                    ).show();
-                                    return;
-                                }
-
-                                intent.putExtra("userRole", role);
-                                intent.putExtra("userName", name);
-
-                                intent.setFlags(
-                                        Intent.FLAG_ACTIVITY_NEW_TASK |
-                                                Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                );
-
-                                startActivity(intent);
-                                finish();
-                            }
-
-                            @Override
-                            public void onCancelled(
-                                    @NonNull DatabaseError error) {
-
-                                setLoading(false);
-
-                                Toast.makeText(
-                                        LoginActivity.this,
-                                        "Cannot load profile: "
-                                                + error.getMessage(),
-                                        Toast.LENGTH_LONG
-                                ).show();
-                            }
+                        if (!snapshot.exists()) {
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "User profile not found in database.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                            return;
                         }
-                );
+
+                        String role = snapshot.child("role")
+                                .getValue(String.class);
+
+                        String name = snapshot.child("name")
+                                .getValue(String.class);
+
+                        if (!"Customer".equals(role)
+                                && !"Owner".equals(role)) {
+                            Toast.makeText(
+                                    LoginActivity.this,
+                                    "Invalid account role.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                            return;
+                        }
+
+                        Intent intent = new Intent(
+                                LoginActivity.this,
+                                DashboardActivity.class
+                        );
+
+                        intent.putExtra("userRole", role);
+                        intent.putExtra("userName", name);
+
+                        startActivity(intent);
+                        finish();
+                    }
+
+                    @Override
+                    public void onCancelled(DatabaseError error) {
+                        setLoading(false);
+
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Cannot load profile: " + error.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                }
+        );
     }
 
     private void setLoading(boolean loading) {
-
         btnLogin.setEnabled(!loading);
-
-        btnLogin.setText(
-                loading ? "Signing in..." : "Sign In"
-        );
-
+        btnLogin.setText(loading ? "Signing in..." : "Sign In");
         progressLogin.setVisibility(
                 loading ? View.VISIBLE : View.GONE
         );
