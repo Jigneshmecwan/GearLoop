@@ -1,0 +1,188 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#F7FAFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/txtEquipmentBack"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:text="‹  Back"
+            android:textSize="17sp"
+            android:textColor="#0D47A1"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/txtEquipmentFormTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="Add Equipment"
+            android:textColor="#14213D"
+            android:textSize="27sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Enter the details of your rental equipment."
+            android:textColor="#64748B"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Equipment Name"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <EditText
+            android:id="@+id/edtEquipmentName"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_role_unselected"
+            android:hint="e.g. Canon DSLR Camera"
+            android:inputType="textCapSentences"
+            android:singleLine="true"
+            android:padding="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Category"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <Spinner
+            android:id="@+id/spinnerEquipmentCategory"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_role_unselected"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Description"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <EditText
+            android:id="@+id/edtEquipmentDescription"
+            android:layout_width="match_parent"
+            android:layout_height="115dp"
+            android:layout_marginTop="8dp"
+            android:gravity="top"
+            android:background="@drawable/bg_role_unselected"
+            android:hint="Describe the condition and features..."
+            android:inputType="textMultiLine|textCapSentences"
+            android:padding="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Daily Rental Price (CAD)"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <EditText
+            android:id="@+id/edtEquipmentPrice"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_role_unselected"
+            android:hint="e.g. 25.00"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:padding="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Refundable Deposit (CAD)"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <EditText
+            android:id="@+id/edtEquipmentDeposit"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_role_unselected"
+            android:hint="e.g. 50.00"
+            android:inputType="numberDecimal"
+            android:singleLine="true"
+            android:padding="14dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="City / Area"
+            android:textStyle="bold"
+            android:textColor="#14213D" />
+
+        <EditText
+            android:id="@+id/edtEquipmentCity"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_role_unselected"
+            android:hint="e.g. Montreal"
+            android:inputType="textCapWords"
+            android:singleLine="true"
+            android:padding="14dp" />
+
+        <CheckBox
+            android:id="@+id/checkEquipmentAvailable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Available for rent"
+            android:textColor="#14213D"
+            android:textSize="15sp"
+            android:buttonTint="#1976D2"
+            android:checked="true" />
+
+        <Button
+            android:id="@+id/btnSaveEquipment"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="30dp"
+            android:text="Save Equipment"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:backgroundTint="#1976D2" />
+
+        <ProgressBar
+            android:id="@+id/progressSaveEquipment"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</ScrollView>

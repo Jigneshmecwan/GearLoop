@@ -1,27 +1,73 @@
-<?xml version="1.0" encoding="utf-8"?>
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Internet permission for Firebase -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="GearLoop"
         android:supportsRtl="true"
         android:theme="@style/Theme.GearLoop">
-        <activity
-            android:name=".MainActivity"
-            android:exported="false" />
+
+        <!-- Splash Screen: App Launcher -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <!-- Welcome Screen -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- Registration Screen -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Login Screen -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Forgot Password Screen -->
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Customer Dashboard with Fragments -->
+        <activity
+            android:name=".CustomerDashboardActivity"
+            android:exported="false" />
+
+        <!-- Owner Dashboard with Fragments -->
+        <activity
+            android:name=".OwnerDashboardActivity"
+            android:exported="false" />
+
+        <!-- Add and Edit Equipment: Firebase CRUD -->
+        <activity
+            android:name=".EquipmentFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Previous Dashboard: Kept for Compatibility -->
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
