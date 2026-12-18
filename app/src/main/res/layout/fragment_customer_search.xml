@@ -3,16 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:background="#F7FAFF">
+    android:background="#F7FAFF"
+    android:padding="20dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Search Equipment"
         android:textColor="#14213D"
-        android:textStyle="bold"
-        android:textSize="25sp"/>
+        android:textSize="25sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Find rental equipment near you."
+        android:textColor="#64748B"
+        android:textSize="14sp" />
 
     <EditText
         android:id="@+id/edtSearch"
@@ -20,20 +28,59 @@
         android:layout_height="56dp"
         android:layout_marginTop="22dp"
         android:background="@drawable/bg_role_unselected"
-        android:hint="Search cameras, tools, camping..."
-        android:singleLine="true"
+        android:hint="Search cameras, tools, city..."
         android:inputType="text"
+        android:singleLine="true"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:textColor="#14213D"
-        android:textColorHint="#64748B"/>
+        android:textColorHint="#64748B"
+        android:textSize="15sp" />
 
     <TextView
+        android:id="@+id/txtSearchResultCount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="Equipment search will be connected to Firebase after owner listings are implemented."
+        android:layout_marginTop="22dp"
+        android:text="Available Equipment"
+        android:textColor="#14213D"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/progressSearch"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="20dp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/txtSearchEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_role_unselected"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="No equipment found."
         android:textColor="#64748B"
-        android:textSize="14sp"/>
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:id="@+id/customerEquipmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </ScrollView>
 
 </LinearLayout>
