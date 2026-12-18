@@ -2,6 +2,7 @@
 package com.example.gearloop;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -162,7 +163,7 @@ public class CustomerSearchFragment extends Fragment {
 
                 equipmentList.clear();
 
-                // Read all equipment
+                // Read available equipment
                 for (DataSnapshot child
                         : snapshot.getChildren()) {
 
@@ -170,7 +171,6 @@ public class CustomerSearchFragment extends Fragment {
                             .child("available")
                             .getValue(Boolean.class);
 
-                    // Only show available equipment
                     if (!Boolean.TRUE.equals(available)) {
                         continue;
                     }
@@ -203,6 +203,15 @@ public class CustomerSearchFragment extends Fragment {
 
                     item.deposit = getNumberValue(
                             child, "deposit");
+
+                    // Skip listings with invalid prices
+                    if (item.name.isEmpty()
+                            || !Double.isFinite(item.pricePerDay)
+                            || item.pricePerDay <= 0
+                            || !Double.isFinite(item.deposit)
+                            || item.deposit < 0) {
+                        continue;
+                    }
 
                     equipmentList.add(item);
                 }
@@ -250,8 +259,7 @@ public class CustomerSearchFragment extends Fragment {
                 equipmentListener);
     }
 
-    private void displayEquipment(
-            String searchText) {
+    private void displayEquipment(String searchText) {
 
         if (!isAdded()
                 || equipmentContainer == null) {
@@ -319,7 +327,7 @@ public class CustomerSearchFragment extends Fragment {
             return;
         }
 
-        // Create card container
+        // Create equipment card
         LinearLayout card =
                 new LinearLayout(requireContext());
 
@@ -363,7 +371,7 @@ public class CustomerSearchFragment extends Fragment {
 
         card.addView(txtName);
 
-        // Category and location
+        // Category and city
         TextView txtCategory = createText(
                 item.category + " · " + item.city,
                 14,
@@ -388,7 +396,7 @@ public class CustomerSearchFragment extends Fragment {
 
         card.addView(txtPrice);
 
-        // Deposit
+        // Refundable deposit
         TextView txtDeposit = createText(
                 String.format(
                         Locale.CANADA,
@@ -467,13 +475,33 @@ public class CustomerSearchFragment extends Fragment {
                         item.deposit
                 );
 
-        new AlertDialog.Builder(
-                requireContext())
+        new AlertDialog.Builder(requireContext())
                 .setTitle(item.name)
                 .setMessage(message)
-                .setPositiveButton(
+
+                // Close popup
+                .setNegativeButton(
                         "Close",
                         (dialog, which) -> dialog.dismiss()
+                )
+
+                // Open rental booking Activity
+                .setPositiveButton(
+                        "Request Rental",
+                        (dialog, which) -> {
+
+                            Intent intent = new Intent(
+                                    requireActivity(),
+                                    RentalBookingActivity.class
+                            );
+
+                            intent.putExtra(
+                                    "equipmentId",
+                                    item.id
+                            );
+
+                            startActivity(intent);
+                        }
                 )
                 .show();
     }
@@ -489,7 +517,8 @@ public class CustomerSearchFragment extends Fragment {
         return value == null ? "" : value;
     }
 
-
+    // Firebase numeric crash fix:
+    // Never use getValue(Number.class).
     private double getNumberValue(
             DataSnapshot snapshot,
             String field) {
@@ -504,7 +533,8 @@ public class CustomerSearchFragment extends Fragment {
 
         if (value instanceof String) {
             try {
-                return Double.parseDouble((String) value);
+                return Double.parseDouble(
+                        (String) value);
             } catch (NumberFormatException e) {
                 return 0.0;
             }
@@ -512,7 +542,6 @@ public class CustomerSearchFragment extends Fragment {
 
         return 0.0;
     }
-
 
     private TextView createText(
             String value,
@@ -569,6 +598,7 @@ public class CustomerSearchFragment extends Fragment {
         txtEmpty = null;
         progressSearch = null;
 
+        equipmentList.clear();
         dataLoaded = false;
 
         super.onDestroyView();

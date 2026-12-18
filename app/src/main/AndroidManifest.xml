@@ -1,8 +1,8 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Internet permission for Firebase -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -12,14 +12,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GearLoop">
 
-        <!-- Splash Screen: App Launcher -->
+        <!-- Splash Screen -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
 
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action
+                    android:name="android.intent.action.MAIN" />
+
+                <category
+                    android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
         </activity>
@@ -29,41 +32,47 @@
             android:name=".MainActivity"
             android:exported="false" />
 
-        <!-- Registration Screen -->
+        <!-- Registration -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Login Screen -->
+        <!-- Login -->
         <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Forgot Password Screen -->
+        <!-- Forgot Password -->
         <activity
             android:name=".ForgotPasswordActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Customer Dashboard with Fragments -->
+        <!-- Customer Dashboard -->
         <activity
             android:name=".CustomerDashboardActivity"
             android:exported="false" />
 
-        <!-- Owner Dashboard with Fragments -->
+        <!-- Owner Dashboard -->
         <activity
             android:name=".OwnerDashboardActivity"
             android:exported="false" />
 
-        <!-- Add and Edit Equipment: Firebase CRUD -->
+        <!-- Add / Edit Equipment -->
         <activity
             android:name=".EquipmentFormActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Previous Dashboard: Kept for Compatibility -->
+        <!-- Rental Booking -->
+        <activity
+            android:name=".RentalBookingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Legacy Dashboard -->
         <activity
             android:name=".DashboardActivity"
             android:exported="false" />
