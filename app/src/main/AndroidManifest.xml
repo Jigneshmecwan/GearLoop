@@ -12,67 +12,64 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GearLoop">
 
-        <!-- Splash Screen -->
         <activity
             android:name=".SplashActivity"
             android:exported="true">
 
             <intent-filter>
+
                 <action
                     android:name="android.intent.action.MAIN" />
 
                 <category
                     android:name="android.intent.category.LAUNCHER" />
+
             </intent-filter>
 
         </activity>
 
-        <!-- Welcome Screen -->
         <activity
             android:name=".MainActivity"
             android:exported="false" />
 
-        <!-- Registration -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Login -->
         <activity
             android:name=".LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Forgot Password -->
         <activity
             android:name=".ForgotPasswordActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Customer Dashboard -->
         <activity
             android:name=".CustomerDashboardActivity"
             android:exported="false" />
 
-        <!-- Owner Dashboard -->
         <activity
             android:name=".OwnerDashboardActivity"
             android:exported="false" />
 
-        <!-- Add / Edit Equipment -->
         <activity
             android:name=".EquipmentFormActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Rental Booking -->
         <activity
             android:name=".RentalBookingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Legacy Dashboard -->
+        <activity
+            android:name=".DemoCheckoutActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".DashboardActivity"
             android:exported="false" />
