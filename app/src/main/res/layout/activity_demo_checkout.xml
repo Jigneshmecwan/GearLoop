@@ -2,68 +2,93 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7FAFF"
+    android:background="#F6F8FC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/txtCheckoutBack"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:gravity="center_vertical"
-            android:text="‹ Back"
-            android:textColor="#1976D2"
-            android:textSize="17sp"
+            android:text="‹  Back to rentals"
+            android:textColor="#2563EB"
+            android:textSize="16sp"
             android:clickable="true"
             android:focusable="true" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="GearLoop Checkout"
-            android:textColor="#14213D"
-            android:textSize="27sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="15dp"
+            android:text="SECURE-STYLE DEMO"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.15" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Complete your simulated rental payment."
-            android:textColor="#64748B"
-            android:textSize="14sp" />
+            android:text="Almost yours."
+            android:textColor="#102342"
+            android:textSize="30sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:padding="14dp"
-            android:background="#E3F2FD"
-            android:text="DEMO MODE ONLY — No real payment will be processed. Do not enter any card or bank information."
-            android:textColor="#0D47A1"
+            android:layout_marginTop="7dp"
+            android:text="Review your rental before confirming."
+            android:textColor="#697C96"
             android:textSize="14sp" />
+
+        <!-- Important demo notice -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_premium_chip"
+            android:padding="18dp"
+            android:text="DEMONSTRATION PAYMENT ONLY&#10;No real payment is processed. Do not enter card or banking information."
+            android:textColor="#1D4ED8"
+            android:textSize="13sp"
+            android:lineSpacingExtra="4dp" />
+
+        <!-- Booking summary -->
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="25dp"
+            android:background="@drawable/bg_role_unselected"
             android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@drawable/bg_role_unselected">
+            android:padding="22dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOUR RENTAL"
+                android:textColor="#2563EB"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
 
             <TextView
                 android:id="@+id/txtCheckoutEquipment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
                 android:text="Loading rental..."
-                android:textColor="#14213D"
-                android:textSize="21sp"
+                android:textColor="#102342"
+                android:textSize="23sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -71,7 +96,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:textColor="#64748B"
+                android:textColor="#697C96"
                 android:textSize="14sp" />
 
             <TextView
@@ -79,14 +104,20 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:textColor="#64748B"
+                android:textColor="#697C96"
                 android:textSize="14sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:background="#E8EEF6" />
 
             <TextView
                 android:id="@+id/txtCheckoutRentalCost"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
                 android:text="Rental cost: —"
                 android:textColor="#536983"
                 android:textSize="16sp" />
@@ -95,7 +126,7 @@
                 android:id="@+id/txtCheckoutDeposit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:text="Refundable deposit: —"
                 android:textColor="#536983"
                 android:textSize="16sp" />
@@ -103,17 +134,17 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:background="#E2E8F0" />
+                android:layout_marginTop="20dp"
+                android:background="#E8EEF6" />
 
             <TextView
                 android:id="@+id/txtCheckoutTotal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="19dp"
                 android:text="Total: —"
-                android:textColor="#1976D2"
-                android:textSize="22sp"
+                android:textColor="#2563EB"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
@@ -121,14 +152,14 @@
         <Button
             android:id="@+id/btnDemoPay"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="26dp"
-            android:backgroundTint="#1976D2"
+            android:layout_height="58dp"
+            android:layout_marginTop="27dp"
+            android:backgroundTint="#2563EB"
             android:enabled="false"
-            android:text="Pay Now (Demo)"
+            android:text="Confirm Demo Payment"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <ProgressBar
@@ -136,43 +167,75 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:layout_gravity="center"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="19dp"
             android:visibility="gone" />
+
+        <!-- Success receipt -->
 
         <LinearLayout
             android:id="@+id/layoutPaymentSuccess"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_role_unselected"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="18dp"
-            android:background="#E9F7EF"
+            android:padding="24dp"
             android:visibility="gone">
+
+            <TextView
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:background="@drawable/bg_premium_chip"
+                android:gravity="center"
+                android:text="✓"
+                android:textColor="#17804A"
+                android:textSize="42sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="✓ Demo Payment Successful"
+                android:layout_marginTop="17dp"
+                android:gravity="center"
+                android:text="Demo Payment Successful"
                 android:textColor="#17804A"
-                android:textSize="20sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Your simulated payment has been recorded."
+                android:textColor="#697C96"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:background="#E8EEF6" />
 
             <TextView
                 android:id="@+id/txtDemoReceiptId"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:textColor="#285A3F"
-                android:textSize="13sp"
-                android:textIsSelectable="true" />
+                android:layout_marginTop="18dp"
+                android:gravity="center"
+                android:textColor="#536983"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/txtDemoReceiptAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textColor="#285A3F"
-                android:textSize="16sp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="#17804A"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
@@ -180,13 +243,23 @@
         <Button
             android:id="@+id/btnCheckoutDone"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="56dp"
             android:layout_marginTop="18dp"
-            android:backgroundTint="#1976D2"
+            android:backgroundTint="#102342"
             android:text="Back to My Rentals"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
+            android:textSize="16sp"
             android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="19dp"
+            android:gravity="center"
+            android:text="GearLoop · Demo checkout"
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

@@ -2,58 +2,80 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7FAFF"
+    android:background="#F6F8FC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/txtBookingBack"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:gravity="center_vertical"
-            android:text="‹ Back"
-            android:textColor="#0D47A1"
-            android:textSize="17sp"
+            android:text="‹  Back to equipment"
+            android:textColor="#2563EB"
+            android:textSize="16sp"
             android:clickable="true"
             android:focusable="true" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Request Rental"
-            android:textColor="#14213D"
-            android:textSize="28sp"
+            android:layout_marginTop="15dp"
+            android:text="RENT EQUIPMENT"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.15" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Book your gear."
+            android:textColor="#102342"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:text="Choose the dates you need this equipment."
-            android:textColor="#64748B"
+            android:text="Choose your dates and review your rental."
+            android:textColor="#697C96"
             android:textSize="14sp" />
+
+        <!-- Equipment card -->
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="25dp"
+            android:background="@drawable/bg_role_unselected"
             android:orientation="vertical"
-            android:padding="20dp"
-            android:background="@drawable/bg_role_unselected">
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SELECTED EQUIPMENT"
+                android:textColor="#2563EB"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
 
             <TextView
                 android:id="@+id/txtBookingEquipmentName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:text="Loading equipment..."
-                android:textColor="#14213D"
-                android:textSize="21sp"
+                android:textColor="#102342"
+                android:textSize="23sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -61,90 +83,161 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:textColor="#64748B"
+                android:textColor="#697C96"
                 android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/txtBookingDailyPrice"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="CAD $0.00 / day"
-                android:textColor="#1976D2"
-                android:textSize="20sp"
-                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txtBookingDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:textColor="#536983"
+                android:textColor="#64748B"
                 android:textSize="14sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="18dp"
+                android:background="#E8EEF6" />
+
+            <TextView
+                android:id="@+id/txtBookingDailyPrice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="17dp"
+                android:text="CAD $0.00 / day"
+                android:textColor="#2563EB"
+                android:textSize="22sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:text="Start Date"
-            android:textColor="#14213D"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnBookingStartDate"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="9dp"
-            android:text="Select Start Date"
-            android:textAllCaps="false"
-            android:textColor="#0D47A1"
-            android:backgroundTint="#E3F2FD"
-            android:enabled="false" />
+        <!-- Date selection -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="End Date"
-            android:textColor="#14213D"
-            android:textSize="15sp"
+            android:layout_marginTop="30dp"
+            android:text="Choose rental dates"
+            android:textColor="#102342"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnBookingEndDate"
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="9dp"
-            android:text="Select End Date"
-            android:textAllCaps="false"
-            android:textColor="#0D47A1"
-            android:backgroundTint="#E3F2FD"
-            android:enabled="false" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="Approved bookings cannot be selected."
+            android:textColor="#697C96"
+            android:textSize="13sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="27dp"
-            android:padding="20dp"
-            android:orientation="vertical"
-            android:background="@drawable/bg_role_unselected">
+            android:layout_marginTop="17dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
 
-            <TextView
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Rental Summary"
-                android:textColor="#14213D"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_weight="1"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_role_unselected"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="START DATE"
+                    android:textColor="#697C96"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnBookingStartDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#EAF2FF"
+                    android:enabled="false"
+                    android:text="Select Date"
+                    android:textAllCaps="false"
+                    android:textColor="#1D4ED8"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/bg_role_unselected"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="END DATE"
+                    android:textColor="#697C96"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnBookingEndDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#EAF2FF"
+                    android:enabled="false"
+                    android:text="Select Date"
+                    android:textAllCaps="false"
+                    android:textColor="#1D4ED8"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Availability notice -->
+
+        <TextView
+            android:id="@+id/txtBookingNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_premium_chip"
+            android:padding="17dp"
+            android:text="Checking available rental dates..."
+            android:textColor="#1D4ED8"
+            android:textSize="13sp" />
+
+        <!-- Price summary -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="Price breakdown"
+            android:textColor="#102342"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_role_unselected"
+            android:orientation="vertical"
+            android:padding="20dp">
 
             <TextView
                 android:id="@+id/txtBookingDays"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="17dp"
                 android:text="Rental days: —"
                 android:textColor="#536983"
                 android:textSize="15sp" />
@@ -153,7 +246,7 @@
                 android:id="@+id/txtBookingRentTotal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="15dp"
                 android:text="Rental cost: —"
                 android:textColor="#536983"
                 android:textSize="15sp" />
@@ -162,10 +255,16 @@
                 android:id="@+id/txtBookingDeposit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="15dp"
                 android:text="Refundable deposit: —"
                 android:textColor="#536983"
                 android:textSize="15sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:background="#E8EEF6" />
 
             <TextView
                 android:id="@+id/txtBookingGrandTotal"
@@ -173,41 +272,41 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="Estimated total: —"
-                android:textColor="#0D47A1"
-                android:textSize="21sp"
+                android:textColor="#2563EB"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/txtBookingNotice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Requests require Owner approval. No payment is taken."
-            android:textColor="#64748B"
-            android:textSize="13sp" />
-
         <Button
             android:id="@+id/btnSubmitRental"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="58dp"
             android:layout_marginTop="26dp"
-            android:text="Submit Rental Request"
+            android:backgroundTint="#2563EB"
+            android:enabled="false"
+            android:text="Request This Rental"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:backgroundTint="#1976D2"
-            android:enabled="false" />
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
         <ProgressBar
             android:id="@+id/progressBooking"
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:layout_gravity="center"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="17dp"
+            android:gravity="center"
+            android:text="Requests require Owner approval. No payment is collected at this stage."
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7FAFF"
+    android:background="#F6F8FC"
     android:fillViewport="true">
 
     <LinearLayout
@@ -17,135 +17,141 @@
             android:layout_height="48dp"
             android:gravity="center_vertical"
             android:text="‹  Back"
-            android:textColor="#0D47A1"
-            android:textSize="17sp"
+            android:textColor="#2563EB"
+            android:textSize="16sp"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:gravity="center"
-            android:text="GearLoop"
-            android:textColor="#0D47A1"
-            android:textSize="38sp"
-            android:textStyle="bold"/>
+            android:layout_marginTop="27dp"
+            android:text="gearloop."
+            android:textColor="#102342"
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="42dp"
-            android:gravity="center"
-            android:text="Welcome Back!"
-            android:textColor="#14213D"
-            android:textSize="28sp"
-            android:textStyle="bold"/>
+            android:layout_marginTop="45dp"
+            android:text="Welcome back."
+            android:textColor="#102342"
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:text="Sign in to your GearLoop account"
-            android:textColor="#64748B"
-            android:textSize="15sp"/>
+            android:text="Sign in to discover and manage your gear."
+            android:textColor="#697C96"
+            android:textSize="15sp" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="46dp"
-            android:text="Email Address"
-            android:textColor="#14213D"
-            android:textSize="15sp"
-            android:textStyle="bold"/>
-
-        <EditText
-            android:id="@+id/edtEmail"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="9dp"
+            android:layout_marginTop="35dp"
             android:background="@drawable/bg_role_unselected"
-            android:hint="Enter your email"
-            android:inputType="textEmailAddress"
-            android:singleLine="true"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textSize="15sp"
-            android:textColor="#14213D"
-            android:textColorHint="#64748B"/>
+            android:orientation="vertical"
+            android:padding="20dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Password"
-            android:textColor="#14213D"
-            android:textSize="15sp"
-            android:textStyle="bold"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Email address"
+                android:textColor="#102342"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/edtPassword"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="9dp"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="Enter your password"
-            android:inputType="textPassword"
-            android:singleLine="true"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textSize="15sp"
-            android:textColor="#14213D"
-            android:textColorHint="#64748B"/>
+            <EditText
+                android:id="@+id/edtEmail"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="you@example.com"
+                android:inputType="textEmailAddress"
+                android:singleLine="true"
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8"
+                android:textSize="15sp" />
 
-        <TextView
-            android:id="@+id/txtForgotPassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="end"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:text="Forgot Password?"
-            android:textColor="#1976D2"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:clickable="true"
-            android:focusable="true"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="23dp"
+                android:text="Password"
+                android:textColor="#102342"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnLogin"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="30dp"
-            android:backgroundTint="#1976D2"
-            android:text="Sign In"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:textStyle="bold"/>
+            <EditText
+                android:id="@+id/edtPassword"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="Enter your password"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:paddingStart="15dp"
+                android:paddingEnd="15dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8"
+                android:textSize="15sp" />
 
-        <ProgressBar
-            android:id="@+id/progressLogin"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center"
-            android:layout_marginTop="16dp"
-            android:visibility="gone"/>
+            <TextView
+                android:id="@+id/txtForgotPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="end"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:text="Forgot password?"
+                android:textColor="#2563EB"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <Button
+                android:id="@+id/btnLogin"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="22dp"
+                android:backgroundTint="#2563EB"
+                android:text="Sign In"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/progressLogin"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="14dp"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/txtRegister"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="25dp"
             android:gravity="center"
             android:padding="12dp"
-            android:text="Don't have an account? Create Account"
-            android:textColor="#0D47A1"
+            android:text="New to GearLoop? Create an account"
+            android:textColor="#2563EB"
             android:textSize="14sp"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true" />
 
     </LinearLayout>
 </ScrollView>

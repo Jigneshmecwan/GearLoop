@@ -3,6 +3,7 @@ package com.example.gearloop;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,34 +15,33 @@ import com.google.firebase.auth.FirebaseUser;
 public class CustomerDashboardActivity extends AppCompatActivity {
 
     private TextView navHome, navSearch, navRentals, navProfile;
+
     private String customerName = "";
     private String currentTab = "home";
 
-    private static final int ACTIVE_COLOR = 0xFF1976D2;
-    private static final int INACTIVE_COLOR = 0xFF64748B;
+    private static final int ACTIVE = 0xFF2563EB;
+    private static final int INACTIVE = 0xFF64748B;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_customer_dashboard);
 
-        getWindow().setStatusBarColor(0xFFF7FAFF);
-        getWindow().setNavigationBarColor(0xFFF7FAFF);
-        getWindow().getDecorView().setSystemUiVisibility(
-                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
-                        android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        );
+        FirebaseUser user =
+                FirebaseAuth.getInstance().getCurrentUser();
 
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            openLogin();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
             return;
         }
 
         customerName = getIntent().getStringExtra("userName");
-        if (customerName == null) {
-            customerName = "";
-        }
+        if (customerName == null) customerName = "";
 
         navHome = findViewById(R.id.navHome);
         navSearch = findViewById(R.id.navSearch);
@@ -61,30 +61,27 @@ public class CustomerDashboardActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        outState.putString("tab", currentTab);
-        super.onSaveInstanceState(outState);
+    public void showCategory(String category) {
+        openTab("search", category);
     }
 
     public void showTab(String tab) {
+        openTab(tab, "");
+    }
 
+    private void openTab(String tab, String category) {
         Fragment fragment;
 
         switch (tab) {
-
             case "search":
                 fragment = new CustomerSearchFragment();
                 break;
-
             case "rentals":
                 fragment = new CustomerRentalsFragment();
                 break;
-
             case "profile":
                 fragment = new CustomerProfileFragment();
                 break;
-
             default:
                 tab = "home";
                 fragment = new CustomerHomeFragment();
@@ -93,6 +90,7 @@ public class CustomerDashboardActivity extends AppCompatActivity {
 
         Bundle args = new Bundle();
         args.putString("userName", customerName);
+        args.putString("selectedCategory", category);
         fragment.setArguments(args);
 
         currentTab = tab;
@@ -106,36 +104,22 @@ public class CustomerDashboardActivity extends AppCompatActivity {
     }
 
     private void updateNavigation() {
-        navHome.setTextColor(
-                currentTab.equals("home") ? ACTIVE_COLOR : INACTIVE_COLOR
-        );
-        navSearch.setTextColor(
-                currentTab.equals("search") ? ACTIVE_COLOR : INACTIVE_COLOR
-        );
-        navRentals.setTextColor(
-                currentTab.equals("rentals") ? ACTIVE_COLOR : INACTIVE_COLOR
-        );
-        navProfile.setTextColor(
-                currentTab.equals("profile") ? ACTIVE_COLOR : INACTIVE_COLOR
-        );
-
-        navHome.setTypeface(null,
-                currentTab.equals("home") ? 1 : 0);
-        navSearch.setTypeface(null,
-                currentTab.equals("search") ? 1 : 0);
-        navRentals.setTypeface(null,
-                currentTab.equals("rentals") ? 1 : 0);
-        navProfile.setTypeface(null,
-                currentTab.equals("profile") ? 1 : 0);
+        updateItem(navHome, "home");
+        updateItem(navSearch, "search");
+        updateItem(navRentals, "rentals");
+        updateItem(navProfile, "profile");
     }
 
-    private void openLogin() {
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
-        startActivity(intent);
-        finish();
+    private void updateItem(TextView view, String tab) {
+        boolean active = currentTab.equals(tab);
+        view.setTextColor(active ? ACTIVE : INACTIVE);
+        view.setTypeface(null, active ? 1 : 0);
+        view.setSelected(active);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putString("tab", currentTab);
+        super.onSaveInstanceState(outState);
     }
 }

@@ -2,138 +2,203 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F7FAFF">
+    android:background="#F6F8FC"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="OWNER OVERVIEW"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.16" />
 
         <TextView
             android:id="@+id/txtOwnerWelcome"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Welcome, Owner!"
-            android:textSize="25sp"
-            android:textStyle="bold"
-            android:textColor="#14213D"/>
+            android:layout_marginTop="8dp"
+            android:text="Welcome back!"
+            android:textColor="#102342"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Your equipment rental overview"
-            android:textSize="14sp"
-            android:textColor="#64748B"/>
+            android:layout_marginTop="7dp"
+            android:text="Here is what's happening with your gear."
+            android:textColor="#697C96"
+            android:textSize="14sp" />
+
+        <!-- Main financial overview -->
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="150dp"
-            android:layout_marginTop="22dp"
-            android:padding="22dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:background="@drawable/bg_splash_gradient"
             android:orientation="vertical"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_splash_gradient">
+            android:padding="24dp"
+            android:elevation="3dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Estimated rental earnings"
-                android:textSize="15sp"
-                android:textColor="#E3F2FD"/>
+                android:text="APPROVED RENTAL VALUE"
+                android:textColor="#BFD8FF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.09" />
+
+            <TextView
+                android:id="@+id/txtOwnerEarnings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="CAD $0.00"
+                android:textColor="#FFFFFF"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="20dp"
+                android:background="#527DAD" />
+
+            <TextView
+                android:id="@+id/txtOwnerDemoPaid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Demo-paid rental fees: CAD $0.00"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="CAD $0.00"
-                android:textSize="32sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="No rental activity yet"
-                android:textSize="12sp"
-                android:textColor="#E3F2FD"/>
+                android:text="Simulated figures only. Refundable deposits are excluded."
+                android:textColor="#D3E5FF"
+                android:textSize="12sp" />
 
         </LinearLayout>
+
+        <!-- Statistics -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Your Overview"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#14213D"/>
+            android:layout_marginTop="30dp"
+            android:text="At a glance"
+            android:textColor="#102342"
+            android:textSize="21sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="118dp"
-            android:layout_marginTop="14dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal"
             android:baselineAligned="false">
 
             <TextView
+                android:id="@+id/txtOwnerEquipmentCount"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="120dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="7dp"
-                android:padding="20dp"
-                android:gravity="center"
+                android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_role_unselected"
-                android:text="0\nMy Equipment"
-                android:textSize="18sp"
-                android:textColor="#0D47A1"/>
+                android:gravity="center"
+                android:padding="15dp"
+                android:text="—&#10;My Equipment"
+                android:textColor="#1D4ED8"
+                android:textSize="19sp"
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/txtOwnerApprovedCount"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="120dp"
                 android:layout_weight="1"
-                android:layout_marginStart="7dp"
-                android:padding="20dp"
-                android:gravity="center"
+                android:layout_marginStart="8dp"
                 android:background="@drawable/bg_role_unselected"
-                android:text="0\nConfirmed Rentals"
-                android:textSize="18sp"
-                android:textColor="#0D47A1"/>
+                android:gravity="center"
+                android:padding="15dp"
+                android:text="—&#10;Approved Rentals"
+                android:textColor="#1D4ED8"
+                android:textSize="19sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
+
+        <!-- Pending requests -->
+
+        <TextView
+            android:id="@+id/txtOwnerPendingCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_premium_chip"
+            android:padding="18dp"
+            android:text="Pending requests: —"
+            android:textColor="#1D4ED8"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtOwnerHomeMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Loading dashboard..."
+            android:textColor="#697C96"
+            android:textSize="12sp" />
+
+        <!-- Quick actions -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Manage Your Listings"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#14213D"/>
+            android:layout_marginTop="30dp"
+            android:text="Quick actions"
+            android:textColor="#102342"
+            android:textSize="21sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnViewEquipment"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="14dp"
-            android:text="View My Equipment"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#2563EB"
+            android:text="Manage My Equipment"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:backgroundTint="#1976D2"/>
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <TextView
+        <Button
+            android:id="@+id/btnViewOwnerRentals"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:padding="18dp"
-            android:gravity="center"
-            android:background="@drawable/bg_role_unselected"
-            android:text="Your equipment and rental activity will appear here once connected to Firebase."
-            android:textSize="14sp"
-            android:textColor="#64748B"/>
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#EAF2FF"
+            android:text="Review Rental Requests"
+            android:textAllCaps="false"
+            android:textColor="#1D4ED8"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

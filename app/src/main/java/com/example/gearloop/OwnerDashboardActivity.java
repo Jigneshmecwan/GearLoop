@@ -3,6 +3,7 @@ package com.example.gearloop;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,7 +21,7 @@ public class OwnerDashboardActivity extends AppCompatActivity {
     private String ownerName = "";
     private String currentTab = "home";
 
-    private static final int ACTIVE = 0xFF1976D2;
+    private static final int ACTIVE = 0xFF2563EB;
     private static final int INACTIVE = 0xFF64748B;
 
     @Override
@@ -29,17 +30,17 @@ public class OwnerDashboardActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_owner_dashboard);
 
-        getWindow().setStatusBarColor(0xFFF7FAFF);
-        getWindow().setNavigationBarColor(0xFFF7FAFF);
+        getWindow().setStatusBarColor(0xFFF6F8FC);
+        getWindow().setNavigationBarColor(0xFFFFFFFF);
+
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        );
 
         if (FirebaseAuth.getInstance()
                 .getCurrentUser() == null) {
-            openLogin();
-            return;
-        }
 
-        if (!"Owner".equals(
-                getIntent().getStringExtra("userRole"))) {
             openLogin();
             return;
         }
@@ -51,11 +52,18 @@ public class OwnerDashboardActivity extends AppCompatActivity {
         }
 
         navHome = findViewById(R.id.navOwnerHome);
-        navEquipment = findViewById(R.id.navOwnerEquipment);
-        navRentals = findViewById(R.id.navOwnerRentals);
-        navProfile = findViewById(R.id.navOwnerProfile);
 
-        navHome.setOnClickListener(v -> showTab("home"));
+        navEquipment = findViewById(
+                R.id.navOwnerEquipment);
+
+        navRentals = findViewById(
+                R.id.navOwnerRentals);
+
+        navProfile = findViewById(
+                R.id.navOwnerProfile);
+
+        navHome.setOnClickListener(
+                v -> showTab("home"));
 
         navEquipment.setOnClickListener(
                 v -> showTab("equipment"));
@@ -67,18 +75,25 @@ public class OwnerDashboardActivity extends AppCompatActivity {
                 v -> showTab("profile"));
 
         if (savedInstanceState == null) {
-            showTab("home");
-        } else {
-            currentTab = savedInstanceState.getString(
-                    "ownerTab", "home");
-            updateNavigation();
-        }
-    }
 
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        outState.putString("ownerTab", currentTab);
-        super.onSaveInstanceState(outState);
+            showTab("home");
+
+        } else {
+
+            currentTab = savedInstanceState
+                    .getString("ownerTab", "home");
+
+            updateNavigation();
+
+            // Restore the fragment if Android has not
+            // already restored it automatically.
+            if (getSupportFragmentManager()
+                    .findFragmentById(
+                            R.id.ownerFragmentContainer) == null) {
+
+                showTab(currentTab);
+            }
+        }
     }
 
     public void showTab(String tab) {
@@ -88,26 +103,35 @@ public class OwnerDashboardActivity extends AppCompatActivity {
         switch (tab) {
 
             case "equipment":
+
                 fragment = new OwnerEquipmentFragment();
                 break;
 
             case "rentals":
+
                 fragment = new OwnerRentalsFragment();
                 break;
 
             case "profile":
+
                 fragment = new OwnerProfileFragment();
                 break;
 
             default:
+
                 tab = "home";
                 fragment = new OwnerHomeFragment();
                 break;
         }
 
-        Bundle args = new Bundle();
-        args.putString("userName", ownerName);
-        fragment.setArguments(args);
+        Bundle arguments = new Bundle();
+
+        arguments.putString(
+                "userName",
+                ownerName
+        );
+
+        fragment.setArguments(arguments);
 
         currentTab = tab;
 
@@ -115,7 +139,8 @@ public class OwnerDashboardActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(
                         R.id.ownerFragmentContainer,
-                        fragment)
+                        fragment
+                )
                 .commit();
 
         updateNavigation();
@@ -123,48 +148,68 @@ public class OwnerDashboardActivity extends AppCompatActivity {
 
     private void updateNavigation() {
 
-        navHome.setTextColor(
+        updateItem(
+                navHome,
                 currentTab.equals("home")
-                        ? ACTIVE : INACTIVE);
+        );
 
-        navEquipment.setTextColor(
+        updateItem(
+                navEquipment,
                 currentTab.equals("equipment")
-                        ? ACTIVE : INACTIVE);
+        );
 
-        navRentals.setTextColor(
+        updateItem(
+                navRentals,
                 currentTab.equals("rentals")
-                        ? ACTIVE : INACTIVE);
+        );
 
-        navProfile.setTextColor(
+        updateItem(
+                navProfile,
                 currentTab.equals("profile")
-                        ? ACTIVE : INACTIVE);
+        );
+    }
 
-        navHome.setTypeface(null,
-                currentTab.equals("home") ? 1 : 0);
+    private void updateItem(
+            TextView item,
+            boolean selected) {
 
-        navEquipment.setTypeface(null,
-                currentTab.equals("equipment") ? 1 : 0);
+        item.setTextColor(
+                selected ? ACTIVE : INACTIVE);
 
-        navRentals.setTypeface(null,
-                currentTab.equals("rentals") ? 1 : 0);
+        item.setTypeface(
+                null,
+                selected ? 1 : 0
+        );
 
-        navProfile.setTypeface(null,
-                currentTab.equals("profile") ? 1 : 0);
+        item.setSelected(selected);
+    }
+
+    @Override
+    protected void onSaveInstanceState(
+            Bundle outState) {
+
+        outState.putString(
+                "ownerTab",
+                currentTab
+        );
+
+        super.onSaveInstanceState(outState);
     }
 
     private void openLogin() {
 
         Intent intent = new Intent(
-                OwnerDashboardActivity.this,
+                this,
                 LoginActivity.class
         );
 
         intent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
         );
 
         startActivity(intent);
+
         finish();
     }
 }

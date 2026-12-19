@@ -3,8 +3,11 @@ package com.example.gearloop;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,8 +40,11 @@ public class OwnerEquipmentFragment extends Fragment {
     private DatabaseReference equipmentReference;
     private Query ownerQuery;
     private ValueEventListener equipmentListener;
-
     private FirebaseUser currentUser;
+
+    private static final int NAVY = 0xFF102342;
+    private static final int BLUE = 0xFF2563EB;
+    private static final int MUTED = 0xFF697C96;
 
     public OwnerEquipmentFragment() {
         super();
@@ -83,6 +89,7 @@ public class OwnerEquipmentFragment extends Fragment {
         if (currentUser == null) {
             btnAdd.setEnabled(false);
             txtEmpty.setText("Please sign in again.");
+            txtEmpty.setVisibility(View.VISIBLE);
             return;
         }
 
@@ -115,7 +122,9 @@ public class OwnerEquipmentFragment extends Fragment {
             public void onDataChange(
                     @NonNull DataSnapshot snapshot) {
 
-                if (getView() == null) return;
+                if (!isAdded() || listContainer == null) {
+                    return;
+                }
 
                 progressEquipment.setVisibility(View.GONE);
                 listContainer.removeAllViews();
@@ -124,13 +133,14 @@ public class OwnerEquipmentFragment extends Fragment {
                     txtEmpty.setVisibility(View.VISIBLE);
                     txtEmpty.setText(
                             "No equipment listed yet.\n"
-                                    + "Tap Add New Equipment to begin.");
+                                    + "Add your first listing to begin.");
                     return;
                 }
 
                 txtEmpty.setVisibility(View.GONE);
 
-                for (DataSnapshot item : snapshot.getChildren()) {
+                for (DataSnapshot item
+                        : snapshot.getChildren()) {
                     addEquipmentCard(item);
                 }
             }
@@ -139,9 +149,13 @@ public class OwnerEquipmentFragment extends Fragment {
             public void onCancelled(
                     @NonNull DatabaseError error) {
 
-                if (getView() == null) return;
+                if (!isAdded() || listContainer == null) {
+                    return;
+                }
 
                 progressEquipment.setVisibility(View.GONE);
+                listContainer.removeAllViews();
+
                 txtEmpty.setVisibility(View.VISIBLE);
                 txtEmpty.setText(
                         "Could not load equipment: "
@@ -149,7 +163,8 @@ public class OwnerEquipmentFragment extends Fragment {
             }
         };
 
-        ownerQuery.addValueEventListener(equipmentListener);
+        ownerQuery.addValueEventListener(
+                equipmentListener);
     }
 
     private void addEquipmentCard(DataSnapshot item) {
@@ -161,110 +176,164 @@ public class OwnerEquipmentFragment extends Fragment {
         String category = getText(item, "category");
         String city = getText(item, "city");
 
-        Double priceValue = item.child("pricePerDay")
-                .getValue(Double.class);
+        double price = getNumber(item, "pricePerDay");
+        double deposit = getNumber(item, "deposit");
 
-        Double depositValue = item.child("deposit")
-                .getValue(Double.class);
+        boolean available = Boolean.TRUE.equals(
+                item.child("available")
+                        .getValue(Boolean.class)
+        );
 
-        Boolean available = item.child("available")
-                .getValue(Boolean.class);
+        LinearLayout card =
+                new LinearLayout(requireContext());
 
-        double price = priceValue == null ? 0 : priceValue;
-        double deposit = depositValue == null ? 0 : depositValue;
-
-        LinearLayout card = new LinearLayout(requireContext());
         card.setOrientation(LinearLayout.VERTICAL);
-
-        int padding = dp(16);
-        card.setPadding(padding, padding, padding, padding);
-
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
         card.setBackgroundResource(
                 R.drawable.bg_role_unselected);
+
+        card.setElevation(dp(2));
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
 
-        cardParams.setMargins(0, dp(8), 0, dp(12));
+        cardParams.bottomMargin = dp(16);
         listContainer.addView(card, cardParams);
 
-        TextView title = createText(name, 19,
-                Color.rgb(20, 33, 61));
-        title.setTypeface(null, 1);
-        card.addView(title);
+        LinearLayout header =
+                new LinearLayout(requireContext());
 
-        TextView details = createText(
-                category + " · " + city,
-                14,
-                Color.rgb(100, 116, 139)
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView categoryView = createText(
+                category.toUpperCase(Locale.ROOT),
+                11,
+                BLUE
         );
-        card.addView(details);
 
-        TextView priceText = createText(
-                String.format(Locale.CANADA,
-                        "CAD $%.2f/day", price),
-                18,
-                Color.rgb(13, 71, 161)
+        categoryView.setTypeface(null, Typeface.BOLD);
+        categoryView.setLetterSpacing(0.08f);
+
+        header.addView(
+                categoryView,
+                new LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        1
+                )
         );
-        priceText.setTypeface(null, 1);
-        card.addView(priceText);
-
-        card.addView(createText(
-                String.format(Locale.CANADA,
-                        "Refundable deposit: CAD $%.2f", deposit),
-                13,
-                Color.rgb(100, 116, 139)));
 
         TextView status = createText(
-                Boolean.TRUE.equals(available)
-                        ? "Available" : "Unavailable",
-                14,
-                Boolean.TRUE.equals(available)
-                        ? Color.rgb(27, 128, 70)
-                        : Color.rgb(170, 75, 40)
+                available ? "● AVAILABLE" : "● UNAVAILABLE",
+                11,
+                available ? 0xFF16814A : 0xFFBE4545
         );
-        card.addView(status);
+
+        status.setTypeface(null, Typeface.BOLD);
+        header.addView(status);
+        card.addView(header);
+
+        TextView title = createText(name, 20, NAVY);
+        title.setTypeface(null, Typeface.BOLD);
+
+        LinearLayout.LayoutParams titleParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        titleParams.topMargin = dp(12);
+        card.addView(title, titleParams);
+
+        TextView location = createText(
+                "Location  ·  " + city,
+                13,
+                MUTED
+        );
+
+        card.addView(location);
+
+        View divider = new View(requireContext());
+        divider.setBackgroundColor(0xFFE8EEF6);
+
+        LinearLayout.LayoutParams dividerParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(1)
+                );
+
+        dividerParams.topMargin = dp(15);
+        dividerParams.bottomMargin = dp(13);
+        card.addView(divider, dividerParams);
+
+        TextView priceView = createText(
+                money(price) + " / day",
+                21,
+                BLUE
+        );
+
+        priceView.setTypeface(null, Typeface.BOLD);
+        card.addView(priceView);
+
+        card.addView(createText(
+                "Refundable deposit  ·  " + money(deposit),
+                13,
+                MUTED
+        ));
 
         LinearLayout actions =
                 new LinearLayout(requireContext());
 
         actions.setOrientation(LinearLayout.HORIZONTAL);
 
+        LinearLayout.LayoutParams actionsParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        actionsParams.topMargin = dp(18);
+        card.addView(actions, actionsParams);
+
         Button btnEdit = new Button(requireContext());
-        btnEdit.setText("Edit");
+        btnEdit.setText("Edit Listing");
         btnEdit.setAllCaps(false);
+        btnEdit.setTextSize(13);
         btnEdit.setTextColor(Color.WHITE);
         btnEdit.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                        Color.rgb(25, 118, 210)));
+                ColorStateList.valueOf(BLUE));
 
         Button btnDelete = new Button(requireContext());
         btnDelete.setText("Delete");
         btnDelete.setAllCaps(false);
-        btnDelete.setTextColor(Color.WHITE);
+        btnDelete.setTextSize(13);
+        btnDelete.setTextColor(0xFFB42335);
         btnDelete.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(
-                        Color.rgb(190, 58, 65)));
+                ColorStateList.valueOf(0xFFFFE8EC));
 
-        LinearLayout.LayoutParams buttonParams =
-                new LinearLayout.LayoutParams(
-                        0, dp(50), 1);
+        LinearLayout.LayoutParams editParams =
+                new LinearLayout.LayoutParams(0, dp(50), 1);
 
-        actions.addView(btnEdit,
-                new LinearLayout.LayoutParams(
-                        0, dp(50), 1));
+        editParams.rightMargin = dp(7);
 
-        actions.addView(btnDelete, buttonParams);
+        LinearLayout.LayoutParams deleteParams =
+                new LinearLayout.LayoutParams(0, dp(50), 1);
 
-        card.addView(actions);
+        deleteParams.leftMargin = dp(7);
+
+        actions.addView(btnEdit, editParams);
+        actions.addView(btnDelete, deleteParams);
 
         btnEdit.setOnClickListener(v -> {
             Intent intent = new Intent(
                     requireActivity(),
                     EquipmentFormActivity.class
             );
+
             intent.putExtra("equipmentId", id);
             startActivity(intent);
         });
@@ -277,93 +346,224 @@ public class OwnerEquipmentFragment extends Fragment {
                                     + "\" permanently?\n"
                                     + "This cannot be undone.")
                     .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Delete",
-                            (dialog, which) -> deleteEquipment(id))
+                    .setPositiveButton(
+                            "Delete",
+                            (dialog, which) ->
+                                    deleteEquipment(id)
+                    )
                     .show();
         });
     }
 
     private void deleteEquipment(String id) {
 
-        if (currentUser == null) return;
+        if (currentUser == null
+                || equipmentReference == null) {
+            return;
+        }
 
-        DatabaseReference ref = equipmentReference.child(id);
+        FirebaseDatabase.getInstance()
+                .getReference("rentals")
+                .orderByChild("ownerId")
+                .equalTo(currentUser.getUid())
+                .addListenerForSingleValueEvent(
+                        new ValueEventListener() {
 
-        ref.addListenerForSingleValueEvent(
+                            @Override
+                            public void onDataChange(
+                                    @NonNull DataSnapshot snapshot) {
+
+                                if (!isAdded()) return;
+
+                                for (DataSnapshot rental
+                                        : snapshot.getChildren()) {
+
+                                    String bookedId =
+                                            getText(
+                                                    rental,
+                                                    "equipmentId"
+                                            );
+
+                                    String status =
+                                            getText(
+                                                    rental,
+                                                    "status"
+                                            );
+
+                                    if (id.equals(bookedId)
+                                            && (
+                                            "Pending".equals(status)
+                                                    || "Approved".equals(status)
+                                    )) {
+
+                                        showMessage(
+                                                "Cannot delete equipment "
+                                                        + "with pending or approved rentals.");
+                                        return;
+                                    }
+                                }
+
+                                verifyOwnershipAndDelete(id);
+                            }
+
+                            @Override
+                            public void onCancelled(
+                                    @NonNull DatabaseError error) {
+
+                                showMessage(
+                                        "Could not check rentals: "
+                                                + error.getMessage());
+                            }
+                        });
+    }
+
+    private void verifyOwnershipAndDelete(String id) {
+
+        DatabaseReference reference =
+                equipmentReference.child(id);
+
+        reference.addListenerForSingleValueEvent(
                 new ValueEventListener() {
+
                     @Override
                     public void onDataChange(
                             @NonNull DataSnapshot snapshot) {
 
-                        String ownerId = snapshot.child("ownerId")
+                        if (!isAdded()) return;
+
+                        String ownerId = snapshot
+                                .child("ownerId")
                                 .getValue(String.class);
 
-                        if (!currentUser.getUid()
+                        FirebaseUser signedIn =
+                                FirebaseAuth.getInstance()
+                                        .getCurrentUser();
+
+                        if (!snapshot.exists()
+                                || signedIn == null
+                                || !signedIn.getUid()
                                 .equals(ownerId)) {
 
                             showMessage(
-                                    "You cannot delete this listing");
+                                    "You cannot delete this listing.");
                             return;
                         }
 
-                        ref.removeValue()
+                        reference.removeValue()
                                 .addOnCompleteListener(task -> {
-                                    if (task.isSuccessful()) {
-                                        showMessage("Equipment deleted");
-                                    } else {
-                                        showMessage(
-                                                "Delete failed. Check Firebase.");
-                                    }
+                                    if (!isAdded()) return;
+
+                                    showMessage(
+                                            task.isSuccessful()
+                                                    ? "Equipment deleted"
+                                                    : "Delete failed. Check Firebase."
+                                    );
                                 });
                     }
 
                     @Override
                     public void onCancelled(
                             @NonNull DatabaseError error) {
+
                         showMessage(error.getMessage());
                     }
                 });
     }
 
     private String getText(
-            DataSnapshot item, String field) {
+            DataSnapshot item,
+            String field) {
 
-        String value = item.child(field)
-                .getValue(String.class);
+        Object value = item.child(field).getValue();
 
-        return value == null ? "" : value;
+        return value instanceof String
+                ? (String) value
+                : "";
+    }
+
+    private double getNumber(
+            DataSnapshot item,
+            String field) {
+
+        Object value = item.child(field).getValue();
+
+        if (value instanceof Number) {
+            return ((Number) value).doubleValue();
+        }
+
+        if (value instanceof String) {
+            try {
+                return Double.parseDouble((String) value);
+            } catch (NumberFormatException ignored) {
+                return 0;
+            }
+        }
+
+        return 0;
+    }
+
+    private String money(double value) {
+
+        return String.format(
+                Locale.CANADA,
+                "CAD $%.2f",
+                value
+        );
     }
 
     private TextView createText(
-            String value, int size, int color) {
+            String value,
+            int size,
+            int color) {
 
         TextView text = new TextView(requireContext());
         text.setText(value);
         text.setTextSize(size);
         text.setTextColor(color);
-        text.setPadding(0, dp(4), 0, dp(5));
+        text.setPadding(0, dp(3), 0, dp(3));
+
         return text;
     }
 
     private int dp(int value) {
-        return (int) (value *
-                getResources().getDisplayMetrics().density + 0.5f);
+
+        return (int) (
+                value
+                        * getResources()
+                        .getDisplayMetrics()
+                        .density
+                        + 0.5f
+        );
     }
 
     private void showMessage(String message) {
+
         if (isAdded()) {
-            Toast.makeText(requireContext(),
-                    message, Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    requireContext(),
+                    message,
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
     @Override
     public void onDestroyView() {
-        if (ownerQuery != null && equipmentListener != null) {
-            ownerQuery.removeEventListener(equipmentListener);
+
+        if (ownerQuery != null
+                && equipmentListener != null) {
+
+            ownerQuery.removeEventListener(
+                    equipmentListener);
         }
-        equipmentListener = null;
+
         ownerQuery = null;
+        equipmentListener = null;
+
+        listContainer = null;
+        txtEmpty = null;
+        progressEquipment = null;
+
         super.onDestroyView();
     }
 }

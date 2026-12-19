@@ -3,77 +3,151 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F7FAFF"
-    android:padding="20dp">
+    android:background="#F6F8FC">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Search Equipment"
-        android:textColor="#14213D"
-        android:textSize="25sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="16dp">
 
-    <TextView
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="EXPLORE GEAR"
+            android:letterSpacing="0.18"
+            android:textStyle="bold"
+            android:textColor="#2563EB"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="Find your next gear."
+            android:textColor="#102342"
+            android:textSize="29sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Discover equipment from your local community."
+            android:textColor="#697C96"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_premium_input"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:orientation="horizontal"
+            android:elevation="2dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_nav_search"
+                android:contentDescription="Search" />
+
+            <EditText
+                android:id="@+id/edtSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:background="@android:color/transparent"
+                android:hint="Try camera, tools, Montreal..."
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="#102342"
+                android:textColorHint="#9AA9BD"
+                android:textSize="15sp"
+                android:padding="0dp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="Local owner listings  •  CAD pricing"
+            android:textSize="12sp"
+            android:textColor="#64748B" />
+
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Find rental equipment near you."
-        android:textColor="#64748B"
-        android:textSize="14sp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="8dp">
 
-    <EditText
-        android:id="@+id/edtSearch"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="22dp"
-        android:background="@drawable/bg_role_unselected"
-        android:hint="Search cameras, tools, city..."
-        android:inputType="text"
-        android:singleLine="true"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:textColor="#14213D"
-        android:textColorHint="#64748B"
-        android:textSize="15sp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Available now"
+            android:textColor="#102342"
+            android:textStyle="bold"
+            android:textSize="20sp" />
 
-    <TextView
-        android:id="@+id/txtSearchResultCount"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
-        android:text="Available Equipment"
-        android:textColor="#14213D"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/txtSearchResultCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_premium_chip"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:text="Loading..."
+            android:textColor="#1D4ED8"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressSearch"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:layout_gravity="center"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="16dp"
+        android:indeterminateTint="#2563EB"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/txtSearchEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_margin="22dp"
         android:background="@drawable/bg_role_unselected"
+        android:padding="30dp"
         android:gravity="center"
-        android:padding="24dp"
-        android:text="No equipment found."
-        android:textColor="#64748B"
+        android:text="No listings found yet."
         android:textSize="14sp"
+        android:textColor="#697C96"
         android:visibility="gone" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="12dp"
-        android:fillViewport="false">
+        android:clipToPadding="false"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="18dp">
 
         <LinearLayout
             android:id="@+id/customerEquipmentContainer"

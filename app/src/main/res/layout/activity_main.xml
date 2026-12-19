@@ -3,194 +3,190 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7FAFF"
-    android:fillViewport="true"
-    android:clipToPadding="false">
+    android:background="#F6F8FC"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:paddingStart="22dp"
-        android:paddingEnd="22dp"
-        android:paddingTop="38dp"
-        android:paddingBottom="28dp">
+        android:padding="22dp">
 
-        <!-- GearLoop branding -->
         <ImageView
             android:id="@+id/imgGearLoopLogo"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_marginTop="30dp"
             android:src="@drawable/ic_gearloop_logo"
-            android:contentDescription="GearLoop logo"
-            android:backgroundTint="#0D47A1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="GearLoop"
-            android:textSize="34sp"
-            android:textStyle="bold"
-            android:textColor="#0D47A1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:gravity="center"
-            android:text="RENT • SHARE • GET THINGS DONE"
-            android:textSize="11sp"
-            android:letterSpacing="0.08"
-            android:textColor="#1976D2" />
-
-        <!-- Welcome heading -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="38dp"
-            android:gravity="center"
-            android:text="Your equipment. Your way."
-            android:textColor="#14213D"
-            android:textSize="25sp"
-            android:textStyle="bold" />
+            android:contentDescription="GearLoop logo" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:text="Rent equipment or share what you own\nwith people nearby."
-            android:textColor="#64748B"
-            android:textSize="14sp" />
+            android:text="gearloop."
+            android:textColor="#102342"
+            android:textSize="35sp"
+            android:textStyle="bold" />
 
-        <!-- Role cards -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="RENT SMART  ·  LIVE LIGHT"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:letterSpacing="0.12" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:gravity="center"
+            android:text="Everything you need.\nNothing you don't."
+            android:textColor="#102342"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:textAlignment="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Rent useful equipment or share your own gear with people nearby."
+            android:textColor="#697C96"
+            android:textSize="14sp"
+            android:textAlignment="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="35dp"
+            android:text="I'M HERE TO..."
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="270dp"
-            android:layout_marginTop="36dp"
+            android:layout_height="205dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal"
             android:baselineAligned="false">
 
-            <!-- Customer card -->
             <LinearLayout
                 android:id="@+id/cardCustomer"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="7dp"
                 android:background="@drawable/bg_role_unselected"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="12dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="Rent Equipment">
+                android:focusable="true">
 
                 <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:src="@android:drawable/ic_menu_camera"
-                    android:tint="#1976D2"
-                    android:contentDescription="Camera icon" />
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@android:drawable/ic_menu_search"
+                    android:tint="#2563EB"
+                    android:contentDescription="Rent equipment" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="15dp"
                     android:gravity="center"
-                    android:text="RENT\nEQUIPMENT"
-                    android:textColor="#0D47A1"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:text="Rent gear"
+                    android:textStyle="bold"
+                    android:textColor="#102342"
+                    android:textSize="18sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="Find equipment\nnear you."
-                    android:textColor="#536983"
+                    android:text="Discover useful equipment nearby."
+                    android:textColor="#697C96"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/txtCustomerStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="14dp"
                     android:text="Select"
-                    android:textColor="#1976D2"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
+                    android:textColor="#2563EB"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 
-            <!-- Owner card -->
             <LinearLayout
                 android:id="@+id/cardOwner"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="7dp"
                 android:background="@drawable/bg_role_unselected"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="12dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="List Equipment">
+                android:focusable="true">
 
                 <ImageView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:src="@android:drawable/ic_menu_manage"
-                    android:tint="#1976D2"
-                    android:contentDescription="Tools icon" />
+                    android:tint="#2563EB"
+                    android:contentDescription="Share equipment" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="15dp"
                     android:gravity="center"
-                    android:text="LIST\nEQUIPMENT"
-                    android:textColor="#0D47A1"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:text="Share gear"
+                    android:textStyle="bold"
+                    android:textColor="#102342"
+                    android:textSize="18sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center"
-                    android:text="Share your gear\nand earn."
-                    android:textColor="#536983"
+                    android:text="List equipment for local renters."
+                    android:textColor="#697C96"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/txtOwnerStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="14dp"
                     android:text="Select"
-                    android:textColor="#1976D2"
-                    android:textStyle="bold"
-                    android:textSize="13sp" />
+                    android:textColor="#2563EB"
+                    android:textStyle="bold" />
 
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Continue button -->
         <Button
             android:id="@+id/btnContinue"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="32dp"
-            android:background="@drawable/bg_continue_button"
-            android:backgroundTint="@null"
+            android:layout_marginTop="28dp"
+            android:backgroundTint="#2563EB"
             android:text="Continue"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
@@ -198,20 +194,18 @@
             android:textStyle="bold"
             android:enabled="false" />
 
-        <!-- Login link -->
         <TextView
             android:id="@+id/txtSignIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
+            android:padding="12dp"
             android:gravity="center"
-            android:padding="10dp"
-            android:text="Already have an account?  Sign In"
-            android:textColor="#0D47A1"
+            android:text="Already have an account? Sign In"
+            android:textColor="#2563EB"
             android:textSize="14sp"
             android:clickable="true"
             android:focusable="true" />
 
     </LinearLayout>
-
 </ScrollView>

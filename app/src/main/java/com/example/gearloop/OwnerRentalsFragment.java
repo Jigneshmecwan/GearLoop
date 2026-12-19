@@ -6,6 +6,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,8 +32,9 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class OwnerRentalsFragment extends Fragment {
 
@@ -41,7 +43,7 @@ public class OwnerRentalsFragment extends Fragment {
     private View progressBar;
     private LinearLayout rentalContainer;
 
-    private DatabaseReference rentalsReference;
+    private DatabaseReference rootReference;
     private Query ownerQuery;
     private ValueEventListener rentalListener;
 
@@ -51,6 +53,10 @@ public class OwnerRentalsFragment extends Fragment {
     private final ArrayList<RentalItem> rentals =
             new ArrayList<>();
 
+    private static final int NAVY = 0xFF102342;
+    private static final int BLUE = 0xFF2563EB;
+    private static final int MUTED = 0xFF697C96;
+
     private static class RentalItem {
         String id;
         String equipmentId;
@@ -59,6 +65,7 @@ public class OwnerRentalsFragment extends Fragment {
         String startDate;
         String endDate;
         String status;
+        String paymentStatus;
 
         long startDay;
         long endDay;
@@ -84,8 +91,7 @@ public class OwnerRentalsFragment extends Fragment {
         return inflater.inflate(
                 R.layout.fragment_owner_rentals,
                 container,
-                false
-        );
+                false);
     }
 
     @Override
@@ -111,89 +117,72 @@ public class OwnerRentalsFragment extends Fragment {
                 .getCurrentUser();
 
         if (user == null) {
-            showEmpty("Please sign in first.");
+            showEmpty("Please sign in again.");
             return;
         }
 
         ownerUid = user.getUid();
 
-        rentalsReference = FirebaseDatabase
-                .getInstance()
-                .getReference("rentals");
+        rootReference = FirebaseDatabase.getInstance()
+                .getReference();
+
+        ownerQuery = rootReference.child("rentals")
+                .orderByChild("ownerId")
+                .equalTo(ownerUid);
 
         loadRentals();
     }
 
     private void loadRentals() {
-
         progressBar.setVisibility(View.VISIBLE);
 
-        ownerQuery = rentalsReference
-                .orderByChild("ownerId")
-                .equalTo(ownerUid);
-
         rentalListener = new ValueEventListener() {
-
             @Override
             public void onDataChange(
                     @NonNull DataSnapshot snapshot) {
 
-                if (!isAdded()
-                        || rentalContainer == null) {
-                    return;
-                }
+                if (!ready()) return;
 
                 rentals.clear();
 
-                for (DataSnapshot child
-                        : snapshot.getChildren()) {
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    RentalItem item = new RentalItem();
 
-                    RentalItem rental = new RentalItem();
+                    item.id = child.getKey();
+                    item.equipmentId = text(child, "equipmentId");
+                    item.equipmentName = text(child, "equipmentName");
+                    item.customerId = text(child, "customerId");
+                    item.startDate = text(child, "startDate");
+                    item.endDate = text(child, "endDate");
+                    item.status = text(child, "status");
 
-                    rental.id = child.getKey();
+                    item.paymentStatus = text(
+                            child.child("demoPayment"), "status");
 
-                    rental.equipmentId = text(
-                            child, "equipmentId");
-
-                    rental.equipmentName = text(
-                            child, "equipmentName");
-
-                    rental.customerId = text(
-                            child, "customerId");
-
-                    rental.startDate = text(
-                            child, "startDate");
-
-                    rental.endDate = text(
-                            child, "endDate");
-
-                    rental.status = text(
-                            child, "status");
-
-                    rental.startDay = number(
+                    item.startDay = number(
                             child, "startDay").longValue();
 
-                    rental.endDay = number(
+                    item.endDay = number(
                             child, "endDay").longValue();
 
-                    rental.totalDays = number(
+                    item.totalDays = number(
                             child, "totalDays").longValue();
 
-                    rental.createdAt = number(
+                    item.createdAt = number(
                             child, "createdAt").longValue();
 
-                    rental.rentTotal = number(
+                    item.rentTotal = number(
                             child, "rentTotal").doubleValue();
 
-                    rental.deposit = number(
+                    item.deposit = number(
                             child, "deposit").doubleValue();
 
-                    rental.grandTotal = number(
+                    item.grandTotal = number(
                             child, "grandTotal").doubleValue();
 
-                    if (rental.id != null
-                            && !rental.equipmentId.isEmpty()) {
-                        rentals.add(rental);
+                    if (item.id != null
+                            && !item.equipmentId.isEmpty()) {
+                        rentals.add(item);
                     }
                 }
 
@@ -204,7 +193,6 @@ public class OwnerRentalsFragment extends Fragment {
                 );
 
                 progressBar.setVisibility(View.GONE);
-
                 displayRentals();
             }
 
@@ -212,9 +200,7 @@ public class OwnerRentalsFragment extends Fragment {
             public void onCancelled(
                     @NonNull DatabaseError error) {
 
-                if (!isAdded()) {
-                    return;
-                }
+                if (!ready()) return;
 
                 progressBar.setVisibility(View.GONE);
                 showEmpty(error.getMessage());
@@ -225,24 +211,27 @@ public class OwnerRentalsFragment extends Fragment {
     }
 
     private void displayRentals() {
-
-        if (!isAdded() || rentalContainer == null) {
-            return;
-        }
+        if (!ready()) return;
 
         rentalContainer.removeAllViews();
 
+        int pending = 0;
+
+        for (RentalItem item : rentals) {
+            if ("Pending".equals(item.status)) {
+                pending++;
+            }
+        }
+
         txtCount.setText(
-                rentals.size() == 1
-                        ? "1 Rental Request"
-                        : rentals.size() + " Rental Requests"
+                rentals.size() + " requests · "
+                        + pending + " pending"
         );
 
         if (rentals.isEmpty()) {
             showEmpty(
                     "No rental requests yet.\n"
-                            + "Customer requests will appear here."
-            );
+                            + "Customer bookings will appear here.");
             return;
         }
 
@@ -254,262 +243,373 @@ public class OwnerRentalsFragment extends Fragment {
     }
 
     private void addRentalCard(RentalItem item) {
-
-        LinearLayout card = new LinearLayout(
-                requireContext());
+        LinearLayout card =
+                new LinearLayout(requireContext());
 
         card.setOrientation(LinearLayout.VERTICAL);
-
         card.setPadding(
-                dp(17), dp(17), dp(17), dp(17));
+                dp(18), dp(18), dp(18), dp(18));
 
         card.setBackgroundResource(
                 R.drawable.bg_role_unselected);
 
         LinearLayout.LayoutParams cardParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                new LinearLayout.LayoutParams(-1, -2);
 
         cardParams.bottomMargin = dp(15);
-
         rentalContainer.addView(card, cardParams);
 
-        TextView name = createText(
-                item.equipmentName, 19, "#14213D");
+        LinearLayout header =
+                new LinearLayout(requireContext());
 
-        name.setTypeface(null, Typeface.BOLD);
-        card.addView(name);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView title = createText(
+                item.equipmentName, 19, NAVY);
+
+        title.setTypeface(null, Typeface.BOLD);
+
+        header.addView(
+                title,
+                new LinearLayout.LayoutParams(
+                        0, -2, 1)
+        );
 
         TextView status = createText(
                 "● " + item.status,
-                15,
-                statusColor(item.status));
+                12,
+                statusColor(item.status)
+        );
 
         status.setTypeface(null, Typeface.BOLD);
-        card.addView(status);
+        header.addView(status);
+        card.addView(header);
+
+        TextView dateLabel = createText(
+                "BOOKING DATES", 11, BLUE);
+
+        dateLabel.setTypeface(null, Typeface.BOLD);
+        card.addView(dateLabel);
+
+        TextView dates = createText(
+                item.startDate + "  →  " + item.endDate,
+                15,
+                NAVY
+        );
+
+        dates.setTypeface(null, Typeface.BOLD);
+        card.addView(dates);
 
         card.addView(createText(
-                "Dates: " + item.startDate
-                        + " to " + item.endDate,
-                14,
-                "#536983"));
+                item.totalDays + " rental day(s)",
+                13, MUTED
+        ));
 
-        card.addView(createText(
-                "Duration: " + item.totalDays + " day(s)",
-                14,
-                "#536983"));
+        View divider = new View(requireContext());
+        divider.setBackgroundColor(0xFFE8EEF6);
 
-        card.addView(createText(
-                "Rental cost: " + money(item.rentTotal),
-                14,
-                "#536983"));
+        LinearLayout.LayoutParams dividerParams =
+                new LinearLayout.LayoutParams(-1, dp(1));
 
-        card.addView(createText(
-                "Refundable deposit: " + money(item.deposit),
-                14,
-                "#536983"));
+        dividerParams.topMargin = dp(13);
+        dividerParams.bottomMargin = dp(13);
+        card.addView(divider, dividerParams);
+
+        addAmountRow(card, "Rental fee",
+                money(item.rentTotal));
+
+        addAmountRow(card, "Refundable deposit",
+                money(item.deposit));
 
         TextView total = createText(
-                "Estimated total: " + money(item.grandTotal),
-                17,
-                "#1976D2");
+                "Total  " + money(item.grandTotal),
+                19, BLUE);
 
         total.setTypeface(null, Typeface.BOLD);
         card.addView(total);
 
+        if ("Paid (Demo)".equals(item.paymentStatus)) {
+            TextView paid = createText(
+                    "✓ Paid (Demo)",
+                    13, 0xFF17804A);
+
+            paid.setTypeface(null, Typeface.BOLD);
+            card.addView(paid);
+        }
+
         card.addView(createText(
                 "Customer ID: " + item.customerId,
-                12,
-                "#64748B"));
+                11, MUTED
+        ));
 
         if ("Pending".equals(item.status)) {
-
             LinearLayout actions =
                     new LinearLayout(requireContext());
 
-            actions.setOrientation(LinearLayout.HORIZONTAL);
+            actions.setOrientation(
+                    LinearLayout.HORIZONTAL);
 
-            LinearLayout.LayoutParams actionParams =
-                    new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT);
+            LinearLayout.LayoutParams actionsParams =
+                    new LinearLayout.LayoutParams(-1, -2);
 
-            actionParams.topMargin = dp(13);
-            card.addView(actions, actionParams);
+            actionsParams.topMargin = dp(16);
+            card.addView(actions, actionsParams);
 
-            Button btnApprove = createButton(
-                    "Approve", "#17804A");
+            Button approve = makeButton(
+                    "Approve", 0xFF17804A, Color.WHITE);
 
-            Button btnReject = createButton(
-                    "Reject", "#C62828");
+            Button reject = makeButton(
+                    "Reject", 0xFFFFE8EC, 0xFFB42335);
 
-            LinearLayout.LayoutParams leftParams =
-                    new LinearLayout.LayoutParams(
-                            0, dp(50), 1);
-
-            leftParams.rightMargin = dp(6);
-
-            LinearLayout.LayoutParams rightParams =
+            LinearLayout.LayoutParams left =
                     new LinearLayout.LayoutParams(
                             0, dp(50), 1);
 
-            rightParams.leftMargin = dp(6);
+            left.rightMargin = dp(6);
 
-            actions.addView(btnApprove, leftParams);
-            actions.addView(btnReject, rightParams);
+            LinearLayout.LayoutParams right =
+                    new LinearLayout.LayoutParams(
+                            0, dp(50), 1);
 
-            btnApprove.setEnabled(!updating);
-            btnReject.setEnabled(!updating);
+            right.leftMargin = dp(6);
 
-            btnApprove.setOnClickListener(
+            actions.addView(approve, left);
+            actions.addView(reject, right);
+
+            approve.setEnabled(!updating);
+            reject.setEnabled(!updating);
+
+            approve.setOnClickListener(
                     v -> confirmDecision(item, "Approved"));
 
-            btnReject.setOnClickListener(
+            reject.setOnClickListener(
                     v -> confirmDecision(item, "Rejected"));
         }
     }
 
+    private void addAmountRow(
+            LinearLayout card,
+            String label,
+            String amount) {
+
+        LinearLayout row =
+                new LinearLayout(requireContext());
+
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        row.addView(
+                createText(label, 14, MUTED),
+                new LinearLayout.LayoutParams(0, -2, 1)
+        );
+
+        TextView value = createText(
+                amount, 14, NAVY);
+
+        value.setTypeface(null, Typeface.BOLD);
+        row.addView(value);
+
+        card.addView(row);
+    }
+
     private void confirmDecision(
-            RentalItem item, String newStatus) {
+            RentalItem rental,
+            String newStatus) {
 
-        if (updating || !isAdded()) {
-            return;
+        if (updating || !ready()) return;
+
+        String explanation;
+
+        if ("Approved".equals(newStatus)) {
+            explanation = "Approve " + rental.equipmentName
+                    + " from " + rental.startDate
+                    + " to " + rental.endDate + "?";
+        } else {
+            explanation = "Reject this rental request?";
         }
-
-        String message = "Approved".equals(newStatus)
-                ? "Approve the rental of "
-                + item.equipmentName + "?"
-                : "Reject the rental of "
-                + item.equipmentName + "?";
 
         new AlertDialog.Builder(requireContext())
                 .setTitle(newStatus + " Rental")
-                .setMessage(message)
+                .setMessage(explanation)
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton(
-                        "Confirm",
-                        (dialog, which) -> {
-
-                            if ("Approved".equals(newStatus)) {
-                                checkForConflicts(item);
-                            } else {
-                                updateRentalStatus(
-                                        item.id, newStatus);
-                            }
-                        }
-                )
+                .setPositiveButton("Confirm", (dialog, which) -> {
+                    if ("Approved".equals(newStatus)) {
+                        checkForConflicts(rental);
+                    } else {
+                        updateStatus(rental, "Rejected");
+                    }
+                })
                 .show();
     }
 
-    // A client-side check for existing approved dates.
-    // Production apps should enforce availability server-side.
     private void checkForConflicts(RentalItem selected) {
+        if (updating || !ready()) return;
 
-        if (updating) {
+        if (selected.startDay <= 0
+                || selected.endDay < selected.startDay) {
+            message("Invalid booking dates.");
             return;
         }
 
         updating = true;
         displayRentals();
 
+        // Read the complete availability index for
+        // this one equipment item.
+        rootReference.child("equipmentAvailability")
+                .child(selected.equipmentId)
+                .addListenerForSingleValueEvent(
+                        new ValueEventListener() {
+
+                            @Override
+                            public void onDataChange(
+                                    @NonNull DataSnapshot snapshot) {
+
+                                if (!ready()) return;
+
+                                for (DataSnapshot reservation :
+                                        snapshot.getChildren()) {
+
+                                    if (selected.id.equals(
+                                            reservation.getKey())) {
+                                        continue;
+                                    }
+
+                                    Object first = reservation
+                                            .child("startDay").getValue();
+
+                                    Object last = reservation
+                                            .child("endDay").getValue();
+
+                                    if (!(first instanceof Number)
+                                            || !(last instanceof Number)) {
+                                        updating = false;
+                                        displayRentals();
+                                        message("Invalid reservation data.");
+                                        return;
+                                    }
+
+                                    long from =
+                                            ((Number) first).longValue();
+
+                                    long to =
+                                            ((Number) last).longValue();
+
+                                    if (selected.startDay <= to
+                                            && from <= selected.endDay) {
+                                        updating = false;
+                                        displayRentals();
+
+                                        message(
+                                                "These dates are already booked.");
+                                        return;
+                                    }
+                                }
+
+                                // Also inspect existing Approved rentals.
+                                // This detects older approved bookings
+                                // that haven't been copied to the index.
+                                checkExistingApprovedRentals(selected);
+                            }
+
+                            @Override
+                            public void onCancelled(
+                                    @NonNull DatabaseError error) {
+
+                                if (!ready()) return;
+
+                                updating = false;
+                                displayRentals();
+                                message(error.getMessage());
+                            }
+                        });
+    }
+
+    private void checkExistingApprovedRentals(
+            RentalItem selected) {
+
         ownerQuery.addListenerForSingleValueEvent(
                 new ValueEventListener() {
+
                     @Override
                     public void onDataChange(
                             @NonNull DataSnapshot snapshot) {
 
-                        if (!isAdded()) {
-                            return;
-                        }
+                        if (!ready()) return;
 
-                        boolean conflict = false;
+                        for (DataSnapshot other :
+                                snapshot.getChildren()) {
 
-                        for (DataSnapshot child
-                                : snapshot.getChildren()) {
-
-                            if (selected.id.equals(child.getKey())) {
+                            if (selected.id.equals(other.getKey())) {
                                 continue;
                             }
-
-                            String equipmentId = text(
-                                    child, "equipmentId");
-
-                            String status = text(
-                                    child, "status");
 
                             if (!selected.equipmentId.equals(
-                                    equipmentId)) {
+                                    text(other, "equipmentId"))) {
                                 continue;
                             }
 
-                            if (!"Approved".equals(status)) {
+                            if (!"Approved".equals(
+                                    text(other, "status"))) {
                                 continue;
                             }
 
-                            long existingStart = number(
-                                    child, "startDay").longValue();
+                            long from = number(
+                                    other, "startDay").longValue();
 
-                            long existingEnd = number(
-                                    child, "endDay").longValue();
+                            long to = number(
+                                    other, "endDay").longValue();
 
-                            if (selected.startDay <= existingEnd
-                                    && existingStart <= selected.endDay) {
-                                conflict = true;
-                                break;
+                            if (from <= 0 || to < from) {
+                                updating = false;
+                                displayRentals();
+                                message("Invalid approved booking dates.");
+                                return;
+                            }
+
+                            if (selected.startDay <= to
+                                    && from <= selected.endDay) {
+
+                                updating = false;
+                                displayRentals();
+
+                                message(
+                                        "Another approved rental "
+                                                + "already uses these dates.");
+                                return;
                             }
                         }
 
-                        if (conflict) {
-                            updating = false;
-                            displayRentals();
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    "Conflicting approved rental dates.",
-                                    Toast.LENGTH_LONG
-                            ).show();
-
-                        } else {
-                            updating = false;
-                            updateRentalStatus(
-                                    selected.id, "Approved");
-                        }
+                        updating = false;
+                        updateStatus(selected, "Approved");
                     }
 
                     @Override
                     public void onCancelled(
                             @NonNull DatabaseError error) {
 
-                        if (!isAdded()) {
-                            return;
-                        }
+                        if (!ready()) return;
 
                         updating = false;
                         displayRentals();
-
-                        Toast.makeText(
-                                requireContext(),
-                                error.getMessage(),
-                                Toast.LENGTH_LONG
-                        ).show();
+                        message(error.getMessage());
                     }
                 });
     }
 
-    private void updateRentalStatus(
-            String rentalId,
+    private void updateStatus(
+            RentalItem rental,
             String newStatus) {
 
-        if (updating || rentalsReference == null) {
-            return;
-        }
+        if (updating || !ready()) return;
 
         updating = true;
         displayRentals();
 
-        DatabaseReference statusRef = rentalsReference
-                .child(rentalId)
+        DatabaseReference statusRef = rootReference
+                .child("rentals")
+                .child(rental.id)
                 .child("status");
 
         statusRef.runTransaction(
@@ -538,55 +638,81 @@ public class OwnerRentalsFragment extends Fragment {
                             boolean committed,
                             @Nullable DataSnapshot snapshot) {
 
-                        if (!isAdded()) {
+                        if (!ready()) return;
+
+                        if (error != null) {
+                            updating = false;
+                            displayRentals();
+                            message(error.getMessage());
                             return;
                         }
 
-                        updating = false;
-                        displayRentals();
+                        if (!committed) {
+                            updating = false;
+                            displayRentals();
+                            message("This request was already processed.");
+                            return;
+                        }
 
-                        if (error != null) {
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    error.getMessage(),
-                                    Toast.LENGTH_LONG
-                            ).show();
-
-                        } else if (committed) {
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    "Rental " + newStatus.toLowerCase(
-                                            Locale.ROOT),
-                                    Toast.LENGTH_SHORT
-                            ).show();
-
+                        if ("Approved".equals(newStatus)) {
+                            publishReservedDates(rental);
                         } else {
-
-                            Toast.makeText(
-                                    requireContext(),
-                                    "Request already processed.",
-                                    Toast.LENGTH_LONG
-                            ).show();
+                            updating = false;
+                            displayRentals();
+                            message("Rental rejected.");
                         }
                     }
                 });
     }
 
+    private void publishReservedDates(RentalItem rental) {
+        Map<String, Object> dates = new HashMap<>();
+
+        dates.put("startDay", rental.startDay);
+        dates.put("endDay", rental.endDay);
+
+        DatabaseReference reservationRef = rootReference
+                .child("equipmentAvailability")
+                .child(rental.equipmentId)
+                .child(rental.id);
+
+        reservationRef.setValue(dates)
+                .addOnCompleteListener(task -> {
+                    if (!ready()) return;
+
+                    updating = false;
+                    displayRentals();
+
+                    if (task.isSuccessful()) {
+                        message(
+                                "Rental approved. Dates are now reserved.");
+                    } else {
+                        message(
+                                "Rental was approved but its dates "
+                                        + "were NOT reserved. "
+                                        + "Check Firebase immediately.");
+                    }
+                });
+    }
+
     private String text(
-            DataSnapshot snapshot, String field) {
+            DataSnapshot snapshot,
+            String field) {
 
-        String result = snapshot.child(field)
-                .getValue(String.class);
+        Object value =
+                snapshot.child(field).getValue();
 
-        return result == null ? "" : result;
+        return value instanceof String
+                ? (String) value
+                : "";
     }
 
     private Number number(
-            DataSnapshot snapshot, String field) {
+            DataSnapshot snapshot,
+            String field) {
 
-        Object value = snapshot.child(field).getValue();
+        Object value =
+                snapshot.child(field).getValue();
 
         if (value instanceof Number) {
             return (Number) value;
@@ -604,62 +730,57 @@ public class OwnerRentalsFragment extends Fragment {
     }
 
     private TextView createText(
-            String value, int size, String color) {
+            String value,
+            int size,
+            int color) {
 
-        TextView view = new TextView(requireContext());
+        TextView text = new TextView(requireContext());
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        text.setPadding(0, dp(4), 0, dp(5));
 
-        view.setText(value);
-        view.setTextSize(size);
-        view.setTextColor(Color.parseColor(color));
-        view.setPadding(0, dp(4), 0, dp(5));
-
-        return view;
+        return text;
     }
 
-    private Button createButton(
-            String label, String color) {
+    private Button makeButton(
+            String value,
+            int background,
+            int foreground) {
 
         Button button = new Button(requireContext());
 
-        button.setText(label);
+        button.setText(value);
         button.setAllCaps(false);
-        button.setTextColor(Color.WHITE);
+        button.setTextColor(foreground);
+
         button.setBackgroundTintList(
-                ColorStateList.valueOf(
-                        Color.parseColor(color)));
+                ColorStateList.valueOf(background));
 
         return button;
     }
 
-    private String statusColor(String status) {
-
+    private int statusColor(String status) {
         if ("Approved".equals(status)) {
-            return "#17804A";
+            return 0xFF17804A;
         }
 
         if ("Rejected".equals(status)) {
-            return "#C62828";
+            return 0xFFBE4545;
         }
 
-        return "#C47A0B";
+        return 0xFFC47A0B;
     }
 
     private String money(double value) {
-
         return String.format(
-                Locale.CANADA,
-                "CAD $%.2f", value);
+                Locale.CANADA, "CAD $%.2f", value);
     }
 
-    private void showEmpty(String message) {
-
+    private void showEmpty(String value) {
         if (txtEmpty != null) {
-            txtEmpty.setText(message);
+            txtEmpty.setText(value);
             txtEmpty.setVisibility(View.VISIBLE);
-        }
-
-        if (txtCount != null) {
-            txtCount.setText("0 Rental Requests");
         }
 
         if (rentalContainer != null) {
@@ -667,24 +788,34 @@ public class OwnerRentalsFragment extends Fragment {
         }
     }
 
-    private int dp(int value) {
+    private void message(String value) {
+        if (isAdded()) {
+            Toast.makeText(
+                    requireContext(),
+                    value,
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
 
-        return (int) (
-                value * getResources()
-                        .getDisplayMetrics().density + 0.5f);
+    private int dp(int value) {
+        return (int) (value * getResources()
+                .getDisplayMetrics().density + 0.5f);
+    }
+
+    private boolean ready() {
+        return isAdded() && rentalContainer != null;
     }
 
     @Override
     public void onDestroyView() {
-
-        if (ownerQuery != null
-                && rentalListener != null) {
+        if (ownerQuery != null && rentalListener != null) {
             ownerQuery.removeEventListener(rentalListener);
         }
 
         ownerQuery = null;
         rentalListener = null;
-        rentalsReference = null;
+        rootReference = null;
 
         txtCount = null;
         txtEmpty = null;

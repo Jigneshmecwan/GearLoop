@@ -18,9 +18,11 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
@@ -37,17 +39,19 @@ public class RentalBookingActivity extends AppCompatActivity {
     private TextView txtRentTotal;
     private TextView txtDeposit;
     private TextView txtGrandTotal;
+    private TextView txtNotice;
 
     private Button btnStartDate;
     private Button btnEndDate;
     private Button btnSubmit;
     private ProgressBar progressBooking;
 
-    private DatabaseReference equipmentReference;
-    private DatabaseReference rentalsReference;
-    private DatabaseReference usersReference;
+    private DatabaseReference equipmentRef;
+    private DatabaseReference availabilityRef;
+    private DatabaseReference rentalsRef;
+    private DatabaseReference usersRef;
 
-    private FirebaseUser currentUser;
+    private ValueEventListener availabilityListener;
 
     private String equipmentId;
     private String ownerId;
@@ -58,11 +62,15 @@ public class RentalBookingActivity extends AppCompatActivity {
     private double pricePerDay;
     private double deposit;
 
+    private Long startDay;
+    private Long endDay;
+
     private boolean equipmentLoaded = false;
+    private boolean availabilityLoaded = false;
     private boolean loading = false;
 
-    private Long startDay = null;
-    private Long endDay = null;
+    private final ArrayList<long[]> bookedRanges =
+            new ArrayList<>();
 
     private static final long DAY_MS = 86400000L;
 
@@ -72,50 +80,58 @@ public class RentalBookingActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_rental_booking);
 
-        getWindow().setStatusBarColor(0xFFF7FAFF);
-        getWindow().setNavigationBarColor(0xFFF7FAFF);
-
-        currentUser = FirebaseAuth.getInstance()
+        FirebaseUser user = FirebaseAuth.getInstance()
                 .getCurrentUser();
 
-        if (currentUser == null) {
-            Toast.makeText(
-                    this,
-                    "Please sign in first",
-                    Toast.LENGTH_SHORT
-            ).show();
+        if (user == null) {
+            message("Please sign in first.");
             finish();
             return;
         }
 
-        equipmentId = getIntent()
-                .getStringExtra("equipmentId");
+        equipmentId = getIntent().getStringExtra("equipmentId");
 
-        if (equipmentId == null
-                || equipmentId.trim().isEmpty()) {
-            Toast.makeText(
-                    this,
-                    "Equipment not found",
-                    Toast.LENGTH_SHORT
-            ).show();
+        if (equipmentId == null || equipmentId.trim().isEmpty()) {
+            message("Equipment ID is missing.");
             finish();
             return;
         }
 
-        equipmentReference = FirebaseDatabase
-                .getInstance()
-                .getReference("equipment")
+        FirebaseDatabase db = FirebaseDatabase.getInstance();
+
+        equipmentRef = db.getReference("equipment")
                 .child(equipmentId);
 
-        rentalsReference = FirebaseDatabase
-                .getInstance()
-                .getReference("rentals");
+        availabilityRef = db.getReference("equipmentAvailability")
+                .child(equipmentId);
 
-        usersReference = FirebaseDatabase
-                .getInstance()
-                .getReference("users");
+        rentalsRef = db.getReference("rentals");
+        usersRef = db.getReference("users");
 
-        // Connect XML views
+        connectViews();
+
+        findViewById(R.id.txtBookingBack)
+                .setOnClickListener(v -> finish());
+
+        btnStartDate.setOnClickListener(v -> openDatePicker(true));
+        btnEndDate.setOnClickListener(v -> openDatePicker(false));
+        btnSubmit.setOnClickListener(v -> submitRental());
+
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey("startDay")) {
+                startDay = savedInstanceState.getLong("startDay");
+            }
+
+            if (savedInstanceState.containsKey("endDay")) {
+                endDay = savedInstanceState.getLong("endDay");
+            }
+        }
+
+        updateSummary();
+        loadEquipment();
+    }
+
+    private void connectViews() {
         txtEquipmentName = findViewById(
                 R.id.txtBookingEquipmentName);
 
@@ -128,60 +144,651 @@ public class RentalBookingActivity extends AppCompatActivity {
         txtDailyPrice = findViewById(
                 R.id.txtBookingDailyPrice);
 
-        txtDays = findViewById(
-                R.id.txtBookingDays);
+        txtDays = findViewById(R.id.txtBookingDays);
+        txtRentTotal = findViewById(R.id.txtBookingRentTotal);
+        txtDeposit = findViewById(R.id.txtBookingDeposit);
+        txtGrandTotal = findViewById(R.id.txtBookingGrandTotal);
+        txtNotice = findViewById(R.id.txtBookingNotice);
 
-        txtRentTotal = findViewById(
-                R.id.txtBookingRentTotal);
+        btnStartDate = findViewById(R.id.btnBookingStartDate);
+        btnEndDate = findViewById(R.id.btnBookingEndDate);
+        btnSubmit = findViewById(R.id.btnSubmitRental);
 
-        txtDeposit = findViewById(
-                R.id.txtBookingDeposit);
+        progressBooking = findViewById(R.id.progressBooking);
+    }
 
-        txtGrandTotal = findViewById(
-                R.id.txtBookingGrandTotal);
+    private void loadEquipment() {
+        txtNotice.setText("Loading equipment...");
 
-        btnStartDate = findViewById(
-                R.id.btnBookingStartDate);
+        equipmentRef.addListenerForSingleValueEvent(
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(
+                            @NonNull DataSnapshot snapshot) {
 
-        btnEndDate = findViewById(
-                R.id.btnBookingEndDate);
+                        if (!active()) return;
 
-        btnSubmit = findViewById(
-                R.id.btnSubmitRental);
+                        if (!applyEquipment(snapshot)) {
+                            message("This equipment is unavailable.");
+                            finish();
+                            return;
+                        }
 
-        progressBooking = findViewById(
-                R.id.progressBooking);
+                        equipmentLoaded = true;
 
-        findViewById(R.id.txtBookingBack)
-                .setOnClickListener(v -> finish());
+                        txtEquipmentName.setText(equipmentName);
+                        txtEquipmentInfo.setText(category + " · " + city);
+                        txtDescription.setText(
+                                text(snapshot, "description"));
 
-        btnStartDate.setEnabled(false);
-        btnEndDate.setEnabled(false);
-        btnSubmit.setEnabled(false);
+                        txtDailyPrice.setText(
+                                money(pricePerDay) + " / day");
 
-        btnStartDate.setOnClickListener(
-                v -> openDatePicker(true));
+                        updateSummary();
+                        listenForAvailability();
+                    }
 
-        btnEndDate.setOnClickListener(
-                v -> openDatePicker(false));
+                    @Override
+                    public void onCancelled(
+                            @NonNull DatabaseError error) {
 
-        btnSubmit.setOnClickListener(
-                v -> checkCustomerAndSubmit());
+                        if (!active()) return;
+                        txtNotice.setText(error.getMessage());
+                        updateSummary();
+                    }
+                });
+    }
 
-        // Restore selected dates after rotation
-        if (savedInstanceState != null) {
-            if (savedInstanceState.containsKey("startDay")) {
-                startDay = savedInstanceState
-                        .getLong("startDay");
+    private boolean applyEquipment(DataSnapshot snapshot) {
+        if (!snapshot.exists()) return false;
+
+        if (!Boolean.TRUE.equals(snapshot.child("available")
+                .getValue(Boolean.class))) {
+            return false;
+        }
+
+        FirebaseUser user = FirebaseAuth.getInstance()
+                .getCurrentUser();
+
+        if (user == null) return false;
+
+        String foundOwner = text(snapshot, "ownerId");
+        String foundName = text(snapshot, "name");
+
+        double foundPrice = number(snapshot, "pricePerDay");
+        double foundDeposit = number(snapshot, "deposit");
+
+        if (foundOwner.isEmpty()
+                || foundOwner.equals(user.getUid())
+                || foundName.isEmpty()
+                || !Double.isFinite(foundPrice)
+                || foundPrice <= 0
+                || !Double.isFinite(foundDeposit)
+                || foundDeposit < 0) {
+            return false;
+        }
+
+        ownerId = foundOwner;
+        equipmentName = foundName;
+        category = text(snapshot, "category");
+        city = text(snapshot, "city");
+        pricePerDay = foundPrice;
+        deposit = foundDeposit;
+
+        return true;
+    }
+
+    private void listenForAvailability() {
+        availabilityLoaded = false;
+        txtNotice.setText("Checking reserved dates...");
+        updateSummary();
+
+        availabilityListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(
+                    @NonNull DataSnapshot snapshot) {
+
+                if (!active()) return;
+
+                ArrayList<long[]> freshRanges = new ArrayList<>();
+
+                for (DataSnapshot booking : snapshot.getChildren()) {
+                    Object fromValue = booking.child("startDay")
+                            .getValue();
+
+                    Object toValue = booking.child("endDay")
+                            .getValue();
+
+                    if (!(fromValue instanceof Number)
+                            || !(toValue instanceof Number)) {
+                        availabilityLoaded = false;
+                        txtNotice.setText(
+                                "Invalid availability data in Firebase.");
+                        updateSummary();
+                        return;
+                    }
+
+                    long from = ((Number) fromValue).longValue();
+                    long to = ((Number) toValue).longValue();
+
+                    if (from <= 0 || to < from) {
+                        availabilityLoaded = false;
+                        txtNotice.setText(
+                                "Invalid reserved date range.");
+                        updateSummary();
+                        return;
+                    }
+
+                    freshRanges.add(new long[]{from, to});
+                }
+
+                bookedRanges.clear();
+                bookedRanges.addAll(freshRanges);
+                availabilityLoaded = true;
+
+                showBookedDates();
+                updateSummary();
             }
 
-            if (savedInstanceState.containsKey("endDay")) {
-                endDay = savedInstanceState
-                        .getLong("endDay");
+            @Override
+            public void onCancelled(
+                    @NonNull DatabaseError error) {
+
+                if (!active()) return;
+
+                availabilityLoaded = false;
+                bookedRanges.clear();
+
+                txtNotice.setText(
+                        "Unable to check availability: "
+                                + error.getMessage());
+
+                updateSummary();
+            }
+        };
+
+        availabilityRef.addValueEventListener(
+                availabilityListener);
+    }
+
+    private void showBookedDates() {
+        if (bookedRanges.isEmpty()) {
+            txtNotice.setText(
+                    "No reserved dates found. "
+                            + "Choose your preferred dates.");
+            return;
+        }
+
+        StringBuilder builder = new StringBuilder(
+                "Already booked:");
+
+        for (long[] range : bookedRanges) {
+            builder.append("\n")
+                    .append(formatDate(range[0]))
+                    .append(" to ")
+                    .append(formatDate(range[1]));
+        }
+
+        txtNotice.setText(builder.toString());
+    }
+
+    private void openDatePicker(boolean selectingStart) {
+        if (!equipmentLoaded || loading) return;
+
+        if (!selectingStart && startDay == null) {
+            message("Select a start date first.");
+            return;
+        }
+
+        Calendar initial = Calendar.getInstance();
+        Long existing = selectingStart ? startDay : endDay;
+
+        if (existing != null) {
+            Calendar utc = Calendar.getInstance(
+                    TimeZone.getTimeZone("UTC"));
+
+            utc.setTimeInMillis(existing);
+
+            initial.set(
+                    utc.get(Calendar.YEAR),
+                    utc.get(Calendar.MONTH),
+                    utc.get(Calendar.DAY_OF_MONTH)
+            );
+        }
+
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (picker, year, month, day) -> {
+
+                    long chosen = toUtcDay(year, month, day);
+
+                    if (chosen < todayUtc()) {
+                        message("Past dates are not allowed.");
+                        return;
+                    }
+
+                    if (selectingStart) {
+                        if (availabilityLoaded && isBooked(chosen)) {
+                            message("This date is already booked.");
+                            return;
+                        }
+
+                        startDay = chosen;
+
+                        // Avoid leaving an outdated end date.
+                        if (endDay != null) {
+                            if (endDay < chosen
+                                    || (availabilityLoaded
+                                    && hasConflict(chosen, endDay))) {
+                                endDay = null;
+                            }
+                        }
+                    } else {
+                        if (startDay == null || chosen < startDay) {
+                            message("End date must be after start date.");
+                            return;
+                        }
+
+                        if (availabilityLoaded
+                                && hasConflict(startDay, chosen)) {
+                            message("These dates overlap a reservation.");
+                            return;
+                        }
+
+                        endDay = chosen;
+                    }
+
+                    updateSummary();
+                },
+                initial.get(Calendar.YEAR),
+                initial.get(Calendar.MONTH),
+                initial.get(Calendar.DAY_OF_MONTH)
+        );
+
+        Calendar minimum = Calendar.getInstance();
+        minimum.set(Calendar.HOUR_OF_DAY, 0);
+        minimum.set(Calendar.MINUTE, 0);
+        minimum.set(Calendar.SECOND, 0);
+        minimum.set(Calendar.MILLISECOND, 0);
+
+        if (!selectingStart && startDay != null) {
+            Calendar utc = Calendar.getInstance(
+                    TimeZone.getTimeZone("UTC"));
+
+            utc.setTimeInMillis(startDay);
+
+            minimum.set(
+                    utc.get(Calendar.YEAR),
+                    utc.get(Calendar.MONTH),
+                    utc.get(Calendar.DAY_OF_MONTH)
+            );
+        }
+
+        dialog.getDatePicker().setMinDate(
+                minimum.getTimeInMillis());
+
+        dialog.show();
+    }
+
+    private boolean isBooked(long day) {
+        for (long[] range : bookedRanges) {
+            if (range[0] <= day && day <= range[1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasConflict(long from, long to) {
+        for (long[] range : bookedRanges) {
+            if (from <= range[1] && range[0] <= to) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean validDates() {
+        if (startDay == null || endDay == null) return false;
+
+        if (startDay < todayUtc() || endDay < startDay) {
+            return false;
+        }
+
+        long totalDays = (endDay - startDay) / DAY_MS + 1;
+
+        return totalDays >= 1 && totalDays <= 30;
+    }
+
+    private void updateSummary() {
+        if (btnStartDate == null) return;
+
+        // Date pickers still work if the availability
+        // query is loading. Submission does not.
+        btnStartDate.setEnabled(equipmentLoaded && !loading);
+
+        btnEndDate.setEnabled(
+                equipmentLoaded
+                        && startDay != null
+                        && !loading);
+
+        btnStartDate.setText(startDay == null
+                ? "Select Start Date"
+                : formatDate(startDay));
+
+        btnEndDate.setText(endDay == null
+                ? "Select End Date"
+                : formatDate(endDay));
+
+        if (!equipmentLoaded || !validDates()) {
+            txtDays.setText("Rental days: —");
+            txtRentTotal.setText("Rental cost: —");
+            txtDeposit.setText("Refundable deposit: —");
+            txtGrandTotal.setText("Estimated total: —");
+            btnSubmit.setEnabled(false);
+            return;
+        }
+
+        long days = (endDay - startDay) / DAY_MS + 1;
+
+        double rentalCost = pricePerDay * days;
+
+        txtDays.setText("Rental days: " + days);
+        txtRentTotal.setText(
+                "Rental cost: " + money(rentalCost));
+
+        txtDeposit.setText(
+                "Refundable deposit: " + money(deposit));
+
+        txtGrandTotal.setText(
+                "Estimated total: " + money(rentalCost + deposit));
+
+        boolean blocked = availabilityLoaded
+                && hasConflict(startDay, endDay);
+
+        btnSubmit.setEnabled(
+                availabilityLoaded && !blocked && !loading);
+
+        if (blocked) {
+            txtNotice.setText(
+                    "Selected dates are already reserved. "
+                            + "Choose different dates.");
+        }
+    }
+
+    private void submitRental() {
+        if (loading || !equipmentLoaded || !availabilityLoaded
+                || !validDates()
+                || hasConflict(startDay, endDay)) {
+
+            message("Choose available dates first.");
+            return;
+        }
+
+        FirebaseUser user = FirebaseAuth.getInstance()
+                .getCurrentUser();
+
+        if (user == null) {
+            message("Please sign in again.");
+            return;
+        }
+
+        String customerUid = user.getUid();
+
+        setLoading(true);
+
+        usersRef.child(customerUid).child("role")
+                .addListenerForSingleValueEvent(
+                        new ValueEventListener() {
+                            @Override
+                            public void onDataChange(
+                                    @NonNull DataSnapshot snapshot) {
+
+                                if (!active()) return;
+
+                                if (!"Customer".equals(
+                                        snapshot.getValue(String.class))) {
+
+                                    setLoading(false);
+                                    message("Only Customers can rent.");
+                                    return;
+                                }
+
+                                verifyEquipment(customerUid);
+                            }
+
+                            @Override
+                            public void onCancelled(
+                                    @NonNull DatabaseError error) {
+
+                                if (!active()) return;
+
+                                setLoading(false);
+                                message(error.getMessage());
+                            }
+                        });
+    }
+
+    private void verifyEquipment(String customerUid) {
+        equipmentRef.addListenerForSingleValueEvent(
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(
+                            @NonNull DataSnapshot snapshot) {
+
+                        if (!active()) return;
+
+                        if (!applyEquipment(snapshot) || !validDates()) {
+                            setLoading(false);
+                            message("Equipment or dates are unavailable.");
+                            return;
+                        }
+
+                        verifyDatesAndSave(customerUid);
+                    }
+
+                    @Override
+                    public void onCancelled(
+                            @NonNull DatabaseError error) {
+
+                        if (!active()) return;
+
+                        setLoading(false);
+                        message(error.getMessage());
+                    }
+                });
+    }
+
+    private void verifyDatesAndSave(String customerUid) {
+        availabilityRef.addListenerForSingleValueEvent(
+                new ValueEventListener() {
+                    @Override
+                    public void onDataChange(
+                            @NonNull DataSnapshot snapshot) {
+
+                        if (!active()) return;
+
+                        for (DataSnapshot booking :
+                                snapshot.getChildren()) {
+
+                            Object a = booking.child("startDay").getValue();
+                            Object b = booking.child("endDay").getValue();
+
+                            if (!(a instanceof Number)
+                                    || !(b instanceof Number)) {
+
+                                setLoading(false);
+                                message("Invalid availability data.");
+                                return;
+                            }
+
+                            long from = ((Number) a).longValue();
+                            long to = ((Number) b).longValue();
+
+                            if (from <= 0 || to < from) {
+                                setLoading(false);
+                                message("Invalid reserved dates.");
+                                return;
+                            }
+
+                            if (startDay <= to && from <= endDay) {
+                                setLoading(false);
+                                message("These dates are already booked.");
+                                return;
+                            }
+                        }
+
+                        saveRental(customerUid);
+                    }
+
+                    @Override
+                    public void onCancelled(
+                            @NonNull DatabaseError error) {
+
+                        if (!active()) return;
+
+                        setLoading(false);
+                        message("Availability error: "
+                                + error.getMessage());
+                    }
+                });
+    }
+
+    private void saveRental(String customerUid) {
+        DatabaseReference newRental = rentalsRef.push();
+        String rentalId = newRental.getKey();
+
+        if (rentalId == null) {
+            setLoading(false);
+            message("Could not create a rental ID.");
+            return;
+        }
+
+        long days = (endDay - startDay) / DAY_MS + 1;
+
+        double rentTotal = pricePerDay * days;
+        double grandTotal = rentTotal + deposit;
+
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("rentalId", rentalId);
+        data.put("equipmentId", equipmentId);
+        data.put("equipmentName", equipmentName);
+        data.put("customerId", customerUid);
+        data.put("ownerId", ownerId);
+
+        data.put("startDate", formatDate(startDay));
+        data.put("endDate", formatDate(endDay));
+        data.put("startDay", startDay);
+        data.put("endDay", endDay);
+
+        data.put("totalDays", days);
+        data.put("pricePerDay", pricePerDay);
+        data.put("deposit", deposit);
+        data.put("rentTotal", rentTotal);
+        data.put("grandTotal", grandTotal);
+
+        data.put("status", "Pending");
+        data.put("createdAt", ServerValue.TIMESTAMP);
+
+        newRental.setValue(data)
+                .addOnCompleteListener(task -> {
+                    if (!active()) return;
+
+                    setLoading(false);
+
+                    if (task.isSuccessful()) {
+                        Toast.makeText(
+                                this,
+                                "Rental request submitted!",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        setResult(RESULT_OK);
+                        finish();
+                    } else {
+                        message(task.getException() == null
+                                ? "Rental request failed."
+                                : task.getException().getMessage());
+                    }
+                });
+    }
+
+    private String text(DataSnapshot snapshot, String field) {
+        Object value = snapshot.child(field).getValue();
+
+        return value instanceof String ? (String) value : "";
+    }
+
+    private double number(DataSnapshot snapshot, String field) {
+        Object value = snapshot.child(field).getValue();
+
+        if (value instanceof Number) {
+            return ((Number) value).doubleValue();
+        }
+
+        if (value instanceof String) {
+            try {
+                return Double.parseDouble((String) value);
+            } catch (NumberFormatException ignored) {
+                return 0;
             }
         }
 
-        loadEquipment();
+        return 0;
+    }
+
+    private long toUtcDay(int year, int month, int day) {
+        Calendar calendar = Calendar.getInstance(
+                TimeZone.getTimeZone("UTC"));
+
+        calendar.clear();
+        calendar.set(year, month, day);
+
+        return calendar.getTimeInMillis();
+    }
+
+    private long todayUtc() {
+        Calendar now = Calendar.getInstance();
+
+        return toUtcDay(
+                now.get(Calendar.YEAR),
+                now.get(Calendar.MONTH),
+                now.get(Calendar.DAY_OF_MONTH));
+    }
+
+    private String formatDate(long value) {
+        SimpleDateFormat formatter =
+                new SimpleDateFormat("yyyy-MM-dd", Locale.CANADA);
+
+        formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+
+        return formatter.format(value);
+    }
+
+    private String money(double value) {
+        return String.format(
+                Locale.CANADA, "CAD $%.2f", value);
+    }
+
+    private void setLoading(boolean value) {
+        loading = value;
+
+        progressBooking.setVisibility(
+                value ? View.VISIBLE : View.GONE);
+
+        updateSummary();
+    }
+
+    private boolean active() {
+        return !isFinishing() && !isDestroyed();
+    }
+
+    private void message(String value) {
+        if (active()) {
+            Toast.makeText(
+                    this, value, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -199,549 +806,15 @@ public class RentalBookingActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
     }
 
-    private void loadEquipment() {
+    @Override
+    protected void onDestroy() {
+        if (availabilityRef != null
+                && availabilityListener != null) {
 
-        equipmentReference
-                .addListenerForSingleValueEvent(
-                        new ValueEventListener() {
-
-                            @Override
-                            public void onDataChange(
-                                    @NonNull DataSnapshot snapshot) {
-
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-
-                                if (!readEquipment(snapshot)) {
-                                    showError(
-                                            "Equipment is unavailable or cannot be rented.");
-                                    finish();
-                                    return;
-                                }
-
-                                equipmentLoaded = true;
-
-                                txtEquipmentName.setText(
-                                        equipmentName);
-
-                                txtEquipmentInfo.setText(
-                                        category + " · " + city);
-
-                                String description = readText(
-                                        snapshot, "description");
-
-                                txtDescription.setText(
-                                        description);
-
-                                txtDailyPrice.setText(
-                                        money(pricePerDay)
-                                                + " / day");
-
-                                btnStartDate.setEnabled(true);
-                                btnEndDate.setEnabled(true);
-
-                                updateSummary();
-                            }
-
-                            @Override
-                            public void onCancelled(
-                                    @NonNull DatabaseError error) {
-
-                                showError(error.getMessage());
-                                finish();
-                            }
-                        });
-    }
-
-    private boolean readEquipment(
-            DataSnapshot snapshot) {
-
-        if (!snapshot.exists()) {
-            return false;
+            availabilityRef.removeEventListener(
+                    availabilityListener);
         }
 
-        Boolean available = snapshot
-                .child("available")
-                .getValue(Boolean.class);
-
-        if (!Boolean.TRUE.equals(available)) {
-            return false;
-        }
-
-        String fetchedOwner = readText(
-                snapshot, "ownerId");
-
-        if (fetchedOwner.isEmpty()
-                || fetchedOwner.equals(currentUser.getUid())) {
-            return false;
-        }
-
-        double fetchedPrice = readNumber(
-                snapshot, "pricePerDay");
-
-        double fetchedDeposit = readNumber(
-                snapshot, "deposit");
-
-        if (!Double.isFinite(fetchedPrice)
-                || fetchedPrice <= 0
-                || !Double.isFinite(fetchedDeposit)
-                || fetchedDeposit < 0) {
-            return false;
-        }
-
-        String fetchedName = readText(
-                snapshot, "name");
-
-        if (fetchedName.isEmpty()) {
-            return false;
-        }
-
-        ownerId = fetchedOwner;
-        equipmentName = fetchedName;
-        category = readText(snapshot, "category");
-        city = readText(snapshot, "city");
-
-        pricePerDay = fetchedPrice;
-        deposit = fetchedDeposit;
-
-        return true;
-    }
-
-    private void openDatePicker(boolean selectingStart) {
-
-        if (loading || !equipmentLoaded) {
-            return;
-        }
-
-        Calendar selection = Calendar.getInstance();
-
-        Long previouslySelected =
-                selectingStart ? startDay : endDay;
-
-        if (previouslySelected != null) {
-            Calendar utcCalendar = Calendar.getInstance(
-                    TimeZone.getTimeZone("UTC"));
-
-            utcCalendar.setTimeInMillis(previouslySelected);
-
-            selection.set(
-                    utcCalendar.get(Calendar.YEAR),
-                    utcCalendar.get(Calendar.MONTH),
-                    utcCalendar.get(Calendar.DAY_OF_MONTH)
-            );
-        }
-
-        DatePickerDialog dialog = new DatePickerDialog(
-                this,
-                (picker, year, month, dayOfMonth) -> {
-
-                    long day = toUtcDay(
-                            year, month, dayOfMonth);
-
-                    if (selectingStart) {
-                        startDay = day;
-
-                        if (endDay != null
-                                && endDay < startDay) {
-                            endDay = null;
-                        }
-
-                    } else {
-                        endDay = day;
-                    }
-
-                    updateSummary();
-                },
-                selection.get(Calendar.YEAR),
-                selection.get(Calendar.MONTH),
-                selection.get(Calendar.DAY_OF_MONTH)
-        );
-
-        long minimumDate = todayStartUtc();
-
-        if (!selectingStart && startDay != null) {
-            minimumDate = Math.max(
-                    minimumDate, startDay);
-        }
-
-        // A small offset helps avoid device timezone
-        // differences at the midnight boundary.
-        dialog.getDatePicker().setMinDate(
-                minimumDate + (12L * 60 * 60 * 1000)
-        );
-
-        dialog.show();
-    }
-
-    private long toUtcDay(
-            int year,
-            int month,
-            int day) {
-
-        Calendar calendar = Calendar.getInstance(
-                TimeZone.getTimeZone("UTC"));
-
-        calendar.clear();
-
-        calendar.set(year, month, day);
-
-        return calendar.getTimeInMillis();
-    }
-
-    private long todayStartUtc() {
-
-        Calendar localToday = Calendar.getInstance();
-
-        return toUtcDay(
-                localToday.get(Calendar.YEAR),
-                localToday.get(Calendar.MONTH),
-                localToday.get(Calendar.DAY_OF_MONTH)
-        );
-    }
-
-    private String formatDate(long day) {
-
-        SimpleDateFormat format = new SimpleDateFormat(
-                "yyyy-MM-dd", Locale.CANADA);
-
-        format.setTimeZone(
-                TimeZone.getTimeZone("UTC"));
-
-        return format.format(day);
-    }
-
-    private long calculateDays() {
-
-        if (startDay == null
-                || endDay == null
-                || endDay < startDay) {
-            return 0;
-        }
-
-        // Both the start and end dates are included.
-        return ((endDay - startDay) / DAY_MS) + 1;
-    }
-
-    private boolean validDates() {
-
-        long days = calculateDays();
-
-        return startDay != null
-                && endDay != null
-                && startDay >= todayStartUtc()
-                && days >= 1
-                && days <= 30;
-    }
-
-    private void updateSummary() {
-
-        btnStartDate.setText(
-                startDay == null
-                        ? "Select Start Date"
-                        : formatDate(startDay));
-
-        btnEndDate.setText(
-                endDay == null
-                        ? "Select End Date"
-                        : formatDate(endDay));
-
-        if (!equipmentLoaded || !validDates()) {
-
-            txtDays.setText("Rental days: —");
-            txtRentTotal.setText("Rental cost: —");
-            txtDeposit.setText("Refundable deposit: —");
-            txtGrandTotal.setText("Estimated total: —");
-
-            btnSubmit.setEnabled(false);
-            return;
-        }
-
-        long days = calculateDays();
-
-        double rentalTotal = pricePerDay * days;
-        double grandTotal = rentalTotal + deposit;
-
-        txtDays.setText(
-                "Rental days: " + days);
-
-        txtRentTotal.setText(
-                "Rental cost: " + money(rentalTotal));
-
-        txtDeposit.setText(
-                "Refundable deposit: " + money(deposit));
-
-        txtGrandTotal.setText(
-                "Estimated total: " + money(grandTotal));
-
-        btnSubmit.setEnabled(!loading);
-    }
-
-    private void checkCustomerAndSubmit() {
-
-        if (loading || !equipmentLoaded || !validDates()) {
-
-            showError(
-                    "Choose valid rental dates (1 to 30 days).");
-            return;
-        }
-
-        FirebaseUser activeUser = FirebaseAuth
-                .getInstance()
-                .getCurrentUser();
-
-        if (activeUser == null
-                || !activeUser.getUid()
-                .equals(currentUser.getUid())) {
-
-            showError("Please sign in again.");
-            return;
-        }
-
-        setLoading(true);
-
-        usersReference
-                .child(activeUser.getUid())
-                .child("role")
-                .addListenerForSingleValueEvent(
-                        new ValueEventListener() {
-
-                            @Override
-                            public void onDataChange(
-                                    @NonNull DataSnapshot snapshot) {
-
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-
-                                String role = snapshot
-                                        .getValue(String.class);
-
-                                if (!"Customer".equals(role)) {
-                                    setLoading(false);
-
-                                    showError(
-                                            "Only Customers can request rentals.");
-                                    return;
-                                }
-
-                                verifyEquipmentAndSave();
-                            }
-
-                            @Override
-                            public void onCancelled(
-                                    @NonNull DatabaseError error) {
-
-                                setLoading(false);
-                                showError(error.getMessage());
-                            }
-                        });
-    }
-
-    private void verifyEquipmentAndSave() {
-
-        equipmentReference
-                .addListenerForSingleValueEvent(
-                        new ValueEventListener() {
-
-                            @Override
-                            public void onDataChange(
-                                    @NonNull DataSnapshot snapshot) {
-
-                                if (isFinishing() || isDestroyed()) {
-                                    return;
-                                }
-
-                                if (!readEquipment(snapshot)) {
-
-                                    setLoading(false);
-
-                                    showError(
-                                            "Equipment is no longer available.");
-                                    return;
-                                }
-
-                                if (!validDates()) {
-
-                                    setLoading(false);
-
-                                    showError(
-                                            "Your rental dates are no longer valid.");
-                                    return;
-                                }
-
-                                updateSummary();
-                                saveRental();
-                            }
-
-                            @Override
-                            public void onCancelled(
-                                    @NonNull DatabaseError error) {
-
-                                setLoading(false);
-                                showError(error.getMessage());
-                            }
-                        });
-    }
-
-    private void saveRental() {
-
-        if (!validDates()) {
-            setLoading(false);
-            showError("Please select valid dates.");
-            return;
-        }
-
-        DatabaseReference newRental =
-                rentalsReference.push();
-
-        String rentalId = newRental.getKey();
-
-        if (rentalId == null) {
-            setLoading(false);
-            showError("Could not generate rental ID.");
-            return;
-        }
-
-        long days = calculateDays();
-
-        double rentTotal = pricePerDay * days;
-
-        Map<String, Object> rental = new HashMap<>();
-
-        rental.put("rentalId", rentalId);
-        rental.put("equipmentId", equipmentId);
-        rental.put("equipmentName", equipmentName);
-
-        rental.put("customerId",
-                currentUser.getUid());
-
-        rental.put("ownerId", ownerId);
-
-        rental.put("startDate",
-                formatDate(startDay));
-
-        rental.put("endDate",
-                formatDate(endDay));
-
-        rental.put("startDay", startDay);
-        rental.put("endDay", endDay);
-        rental.put("totalDays", days);
-
-        rental.put("pricePerDay", pricePerDay);
-        rental.put("deposit", deposit);
-        rental.put("rentTotal", rentTotal);
-
-        rental.put("grandTotal",
-                rentTotal + deposit);
-
-        rental.put("status", "Pending");
-
-        rental.put("createdAt",
-                com.google.firebase.database.ServerValue.TIMESTAMP);
-
-        newRental.setValue(rental)
-                .addOnCompleteListener(task -> {
-
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-
-                    setLoading(false);
-
-                    if (task.isSuccessful()) {
-
-                        Toast.makeText(
-                                this,
-                                "Rental request submitted successfully!",
-                                Toast.LENGTH_LONG
-                        ).show();
-
-                        setResult(RESULT_OK);
-                        finish();
-
-                    } else {
-
-                        String message =
-                                task.getException() == null
-                                        ? "Could not submit rental request."
-                                        : task.getException().getMessage();
-
-                        showError(message);
-                    }
-                });
-    }
-
-    private String readText(
-            DataSnapshot snapshot,
-            String field) {
-
-        String value = snapshot.child(field)
-                .getValue(String.class);
-
-        return value == null ? "" : value;
-    }
-
-    // Important: never use getValue(Number.class).
-    // Firebase supports Long/Double and raw Object values.
-    private double readNumber(
-            DataSnapshot snapshot,
-            String field) {
-
-        Object value = snapshot.child(field).getValue();
-
-        if (value instanceof Number) {
-            return ((Number) value).doubleValue();
-        }
-
-        if (value instanceof String) {
-            try {
-                return Double.parseDouble(
-                        (String) value);
-            } catch (NumberFormatException ignored) {
-                return 0.0;
-            }
-        }
-
-        return 0.0;
-    }
-
-    private String money(double amount) {
-
-        return String.format(
-                Locale.CANADA,
-                "CAD $%.2f",
-                amount);
-    }
-
-    private void setLoading(boolean value) {
-
-        loading = value;
-
-        progressBooking.setVisibility(
-                loading ? View.VISIBLE : View.GONE);
-
-        btnStartDate.setEnabled(
-                !loading && equipmentLoaded);
-
-        btnEndDate.setEnabled(
-                !loading && equipmentLoaded);
-
-        btnSubmit.setEnabled(
-                !loading && equipmentLoaded && validDates());
-    }
-
-    private void showError(String message) {
-
-        if (!isFinishing() && !isDestroyed()) {
-
-            Toast.makeText(
-                    this,
-                    message == null
-                            ? "Something went wrong."
-                            : message,
-                    Toast.LENGTH_LONG
-            ).show();
-        }
+        super.onDestroy();
     }
 }

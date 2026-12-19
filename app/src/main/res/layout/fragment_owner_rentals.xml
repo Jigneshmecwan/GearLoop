@@ -2,65 +2,123 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7FAFF"
-    android:fillViewport="true">
+    android:background="#F6F8FC"
+    android:fillViewport="true"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="22dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Rental Requests"
-            android:textSize="26sp"
+            android:text="OWNER STUDIO"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:textColor="#14213D" />
+            android:letterSpacing="0.15" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Manage requests for your equipment."
-            android:textSize="14sp"
-            android:textColor="#64748B" />
+            android:layout_marginTop="8dp"
+            android:text="Rental requests."
+            android:textColor="#102342"
+            android:textSize="29sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/txtOwnerRentalCount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="Loading requests..."
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="#1976D2" />
+            android:layout_marginTop="7dp"
+            android:text="Review bookings and manage your availability."
+            android:textColor="#697C96"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_splash_gradient"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RENTAL ACTIVITY"
+                android:textColor="#C5DFFF"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:id="@+id/txtOwnerRentalCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="11dp"
+                android:text="Loading requests..."
+                android:textColor="#FFFFFF"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:text="Approve available dates or decline requests."
+                android:textColor="#D6E7FF"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Manage requests"
+            android:textColor="#102342"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Approved dates are reserved. Other dates remain available."
+            android:textColor="#697C96"
+            android:textSize="13sp" />
 
         <ProgressBar
             android:id="@+id/progressOwnerRentals"
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:layout_gravity="center"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
+            android:indeterminateTint="#2563EB"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/txtOwnerRentalEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_role_unselected"
             android:gravity="center"
-            android:text="No rental requests yet."
-            android:textSize="15sp"
-            android:textColor="#64748B"
+            android:padding="28dp"
+            android:text="No rental requests yet.&#10;Customer requests will appear here."
+            android:textColor="#697C96"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/ownerRentalContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical" />
 
     </LinearLayout>

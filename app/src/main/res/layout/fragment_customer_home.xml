@@ -2,83 +2,203 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F7FAFF">
+    android:background="#F6F8FC"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/txtGreeting"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Welcome to GearLoop!"
-            android:textStyle="bold"
-            android:textSize="25sp"
-            android:textColor="#14213D"/>
+            android:textColor="#102342"
+            android:textSize="26sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:text="Find equipment near you."
+            android:text="Find the right gear for your next adventure."
             android:textSize="14sp"
-            android:textColor="#64748B"/>
+            android:textColor="#697C96" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="180dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:padding="22dp"
             android:background="@drawable/bg_splash_gradient"
-            android:orientation="vertical"
-            android:gravity="center_vertical">
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Rent what you need."
+                android:text="More adventures.\nLess stuff."
                 android:textColor="#FFFFFF"
-                android:textSize="25sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold"
+                android:textSize="26sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Explore local equipment without buying it."
-                android:textColor="#E3F2FD"
-                android:textSize="15sp"/>
+                android:text="Cameras, camping equipment, tools, gaming and more."
+                android:textColor="#D7E8FF"
+                android:textSize="14sp" />
 
             <Button
                 android:id="@+id/btnExplore"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginTop="13dp"
+                android:layout_height="50dp"
+                android:layout_marginTop="19dp"
                 android:backgroundTint="#FFFFFF"
                 android:text="Explore Equipment"
-                android:textAllCaps="false"
-                android:textColor="#0D47A1"/>
+                android:textColor="#0D47A1"
+                android:textAllCaps="false" />
+
         </LinearLayout>
+
+        <!-- REAL EXTERNAL API FEATURE -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_role_unselected"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="LIVE WEATHER"
+                android:letterSpacing="0.12"
+                android:textColor="#2563EB"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Plan your rental."
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:textColor="#102342" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Check the weather before renting outdoor gear."
+                android:textColor="#697C96"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnCheckWeather"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="17dp"
+                android:backgroundTint="#EAF2FF"
+                android:text="Check Local Weather"
+                android:textAllCaps="false"
+                android:textColor="#1D4ED8"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/progressWeather"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/layoutWeatherResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txtWeatherCity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Montreal"
+                    android:textColor="#102342"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtWeatherTemperature"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="—°C"
+                    android:textColor="#2563EB"
+                    android:textSize="32sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtWeatherCondition"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:textColor="#536983"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/txtWeatherWind"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="#536983"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Weather data: Open-Meteo"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtWeatherError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="#B42335"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+        <!-- CATEGORIES -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Browse Categories"
+            android:text="Explore by category"
+            android:textColor="#102342"
             android:textSize="21sp"
-            android:textStyle="bold"
-            android:textColor="#14213D"/>
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="105dp"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
-            android:baselineAligned="false">
+            android:layout_marginTop="15dp"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/categoryCameras"
@@ -88,11 +208,11 @@
                 android:layout_marginEnd="5dp"
                 android:background="@drawable/bg_role_unselected"
                 android:gravity="center"
-                android:text="📷\nCameras"
-                android:textColor="#0D47A1"
-                android:textSize="14sp"
+                android:text="📷&#10;Cameras"
+                android:textColor="#1D4ED8"
+                android:textSize="13sp"
                 android:clickable="true"
-                android:focusable="true"/>
+                android:focusable="true" />
 
             <TextView
                 android:id="@+id/categoryTools"
@@ -102,11 +222,11 @@
                 android:layout_marginEnd="5dp"
                 android:background="@drawable/bg_role_unselected"
                 android:gravity="center"
-                android:text="🔧\nTools"
-                android:textColor="#0D47A1"
-                android:textSize="14sp"
+                android:text="🔧&#10;Tools"
+                android:textColor="#1D4ED8"
+                android:textSize="13sp"
                 android:clickable="true"
-                android:focusable="true"/>
+                android:focusable="true" />
 
             <TextView
                 android:id="@+id/categoryGaming"
@@ -116,11 +236,11 @@
                 android:layout_marginEnd="5dp"
                 android:background="@drawable/bg_role_unselected"
                 android:gravity="center"
-                android:text="🎮\nGaming"
-                android:textColor="#0D47A1"
-                android:textSize="14sp"
+                android:text="🎮&#10;Gaming"
+                android:textColor="#1D4ED8"
+                android:textSize="13sp"
                 android:clickable="true"
-                android:focusable="true"/>
+                android:focusable="true" />
 
             <TextView
                 android:id="@+id/categoryCamping"
@@ -129,32 +249,58 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_role_unselected"
                 android:gravity="center"
-                android:text="⛺\nCamping"
-                android:textColor="#0D47A1"
-                android:textSize="14sp"
+                android:text="⛺&#10;Camping"
+                android:textColor="#1D4ED8"
+                android:textSize="13sp"
                 android:clickable="true"
-                android:focusable="true"/>
+                android:focusable="true" />
+
         </LinearLayout>
+
+        <!-- FEATURED EQUIPMENT -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:text="Available Equipment"
-            android:textColor="#14213D"
+            android:layout_marginTop="29dp"
+            android:text="Featured equipment"
+            android:textColor="#102342"
             android:textSize="21sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/txtFeaturedCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Loading available equipment..."
+            android:textColor="#697C96"
+            android:textSize="14sp" />
+
+        <ProgressBar
+            android:id="@+id/progressFeaturedEquipment"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="14dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/featuredEquipmentContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_role_unselected"
-            android:padding="28dp"
-            android:gravity="center"
-            android:text="No listings to display yet.\nEquipment will appear after owners add it."
-            android:textColor="#64748B"
-            android:textSize="14sp"/>
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/btnViewAllEquipment"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#2563EB"
+            android:text="View All Equipment"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
 
     </LinearLayout>
 </ScrollView>

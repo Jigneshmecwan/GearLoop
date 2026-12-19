@@ -3,50 +3,89 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F7FAFF">
+    android:background="#F6F8FC">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:background="#FFFFFF">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="⚙ GearLoop"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#0D47A1"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="OWNER"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:textColor="#1976D2"/>
-
-    </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/ownerFragmentContainer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+    <!-- Premium top navigation -->
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="70dp"
         android:orientation="horizontal"
-        android:gravity="center"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
+        android:gravity="center_vertical"
+        android:paddingStart="22dp"
+        android:paddingEnd="20dp"
         android:background="#FFFFFF">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="gearloop."
+                android:textColor="#102342"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:letterSpacing="-0.04" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="RENT SMART  ·  LIVE LIGHT"
+                android:textColor="#7B8DA6"
+                android:textSize="9sp"
+                android:letterSpacing="0.07" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_premium_chip"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp"
+            android:text="OWNER STUDIO"
+            android:textColor="#1D4ED8"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E8EEF6" />
+
+    <!-- Fragment navigation container -->
+
+    <FrameLayout
+        android:id="@+id/ownerFragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E8EEF6" />
+
+    <!-- Bottom navigation -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:background="#FFFFFF"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="7dp">
 
         <TextView
             android:id="@+id/navOwnerHome"
@@ -54,12 +93,15 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="⌂\nDashboard"
-            android:textSize="12sp"
+            android:drawableTop="@drawable/ic_nav_home"
+            android:drawablePadding="5dp"
+            android:text="Home"
+            android:textSize="11sp"
             android:textStyle="bold"
-            android:textColor="#1976D2"
+            android:textColor="#2563EB"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Owner Home" />
 
         <TextView
             android:id="@+id/navOwnerEquipment"
@@ -67,11 +109,14 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="▣\nEquipment"
-            android:textSize="12sp"
+            android:drawableTop="@drawable/ic_nav_grid"
+            android:drawablePadding="5dp"
+            android:text="Listings"
+            android:textSize="11sp"
             android:textColor="#64748B"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="My Equipment" />
 
         <TextView
             android:id="@+id/navOwnerRentals"
@@ -79,11 +124,14 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="▤\nRentals"
-            android:textSize="12sp"
+            android:drawableTop="@drawable/ic_nav_bag"
+            android:drawablePadding="5dp"
+            android:text="Requests"
+            android:textSize="11sp"
             android:textColor="#64748B"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Rental Requests" />
 
         <TextView
             android:id="@+id/navOwnerProfile"
@@ -91,11 +139,14 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="♙\nProfile"
-            android:textSize="12sp"
+            android:drawableTop="@drawable/ic_nav_user"
+            android:drawablePadding="5dp"
+            android:text="Account"
+            android:textSize="11sp"
             android:textColor="#64748B"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true"
+            android:contentDescription="Owner Profile" />
 
     </LinearLayout>
 

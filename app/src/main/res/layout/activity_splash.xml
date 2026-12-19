@@ -4,25 +4,22 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_splash_gradient">
 
-    <!-- Top decorative circle -->
     <View
-        android:layout_width="310dp"
-        android:layout_height="310dp"
-        android:layout_gravity="top|right"
-        android:layout_marginTop="-145dp"
-        android:layout_marginRight="-145dp"
+        android:layout_width="270dp"
+        android:layout_height="270dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="-125dp"
+        android:layout_marginEnd="-120dp"
         android:background="@drawable/bg_splash_circle" />
 
-    <!-- Bottom decorative circle -->
     <View
-        android:layout_width="260dp"
-        android:layout_height="260dp"
-        android:layout_gravity="bottom|left"
-        android:layout_marginLeft="-130dp"
-        android:layout_marginBottom="-110dp"
+        android:layout_width="230dp"
+        android:layout_height="230dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="-110dp"
+        android:layout_marginBottom="-90dp"
         android:background="@drawable/bg_splash_circle" />
 
-    <!-- Main splash content -->
     <LinearLayout
         android:id="@+id/splashContent"
         android:layout_width="match_parent"
@@ -34,18 +31,17 @@
 
         <FrameLayout
             android:id="@+id/logoContainer"
-            android:layout_width="132dp"
-            android:layout_height="132dp"
+            android:layout_width="124dp"
+            android:layout_height="124dp"
             android:background="@drawable/bg_logo_glass"
-            android:elevation="12dp">
+            android:elevation="10dp">
 
             <ImageView
-                android:layout_width="92dp"
-                android:layout_height="92dp"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_gearloop_logo"
                 android:contentDescription="GearLoop logo" />
-
         </FrameLayout>
 
         <TextView
@@ -53,47 +49,44 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="GearLoop"
+            android:text="gearloop."
             android:textColor="#FFFFFF"
-            android:textSize="44sp"
-            android:fontFamily="sans"
+            android:textSize="43sp"
             android:textStyle="bold"
-            android:letterSpacing="-0.035" />
+            android:letterSpacing="-0.04" />
 
         <TextView
             android:id="@+id/txtTagline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:text="Rent • Share • Get Things Done"
-            android:textColor="#E3F2FD"
-            android:textSize="16sp"
-            android:gravity="center"
-            android:letterSpacing="0.015" />
+            android:layout_marginTop="10dp"
+            android:text="RENT SMART  ·  LIVE LIGHT"
+            android:textColor="#CFE6FF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12" />
 
         <TextView
             android:id="@+id/txtDescription"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:text="Your local equipment rental marketplace"
-            android:textColor="#9CC7F7"
-            android:gravity="center"
-            android:textSize="13sp" />
+            android:layout_marginTop="18dp"
+            android:text="Your neighborhood rental marketplace"
+            android:textColor="#A9CEF8"
+            android:textSize="14sp"
+            android:gravity="center" />
 
         <ProgressBar
             android:id="@+id/loadingProgress"
             style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="88dp"
+            android:layout_width="90dp"
             android:layout_height="4dp"
-            android:layout_marginTop="48dp"
+            android:layout_marginTop="45dp"
             android:indeterminate="true"
-            android:indeterminateTint="#68CDFF"
-            android:progressBackgroundTint="#406CA8" />
+            android:indeterminateTint="#FFFFFF" />
 
     </LinearLayout>
 
-    <!-- Bottom tagline -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -101,9 +94,8 @@
         android:layout_marginBottom="36dp"
         android:gravity="center"
         android:text="SHARE MORE. OWN LESS."
-        android:letterSpacing="0.18"
-        android:textColor="#B5D6FF"
+        android:textColor="#D4E8FF"
         android:textSize="11sp"
-        android:textStyle="bold" />
+        android:letterSpacing="0.14" />
 
 </FrameLayout>

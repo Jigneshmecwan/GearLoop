@@ -2,186 +2,251 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F7FAFF">
+    android:background="#F6F8FC"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:id="@+id/txtEquipmentBack"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:gravity="center_vertical"
-            android:text="‹  Back"
-            android:textSize="17sp"
-            android:textColor="#0D47A1"
+            android:text="‹  Back to listings"
+            android:textColor="#2563EB"
+            android:textSize="16sp"
             android:clickable="true"
             android:focusable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="OWNER STUDIO"
+            android:textColor="#2563EB"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.15" />
 
         <TextView
             android:id="@+id/txtEquipmentFormTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:text="Add Equipment"
-            android:textColor="#14213D"
-            android:textSize="27sp"
+            android:layout_marginTop="8dp"
+            android:text="Add new equipment."
+            android:textColor="#102342"
+            android:textSize="29sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Enter the details of your rental equipment."
-            android:textColor="#64748B"
+            android:text="Create a listing that renters will love."
+            android:textColor="#697C96"
             android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="Equipment details"
+            android:textColor="#102342"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_role_unselected"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Equipment Name"
+                android:textColor="#102342"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEquipmentName"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="e.g. Canon DSLR Camera"
+                android:inputType="textCapSentences"
+                android:singleLine="true"
+                android:padding="14dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Category"
+                android:textColor="#102342"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerEquipmentCategory"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Description"
+                android:textColor="#102342"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEquipmentDescription"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:gravity="top"
+                android:hint="Describe the condition, features and accessories..."
+                android:inputType="textMultiLine|textCapSentences"
+                android:padding="14dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="City / Area"
+                android:textColor="#102342"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEquipmentCity"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="e.g. Montreal"
+                android:inputType="textCapWords"
+                android:singleLine="true"
+                android:padding="14dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Equipment Name"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
+            android:text="Rental pricing"
+            android:textColor="#102342"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/edtEquipmentName"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="e.g. Canon DSLR Camera"
-            android:inputType="textCapSentences"
-            android:singleLine="true"
-            android:padding="14dp" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Category"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
-
-        <Spinner
-            android:id="@+id/spinnerEquipmentCategory"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="15dp"
             android:background="@drawable/bg_role_unselected"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:orientation="vertical"
+            android:padding="18dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Description"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Daily Rental Price (CAD)"
+                android:textColor="#102342"
+                android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/edtEquipmentDescription"
-            android:layout_width="match_parent"
-            android:layout_height="115dp"
-            android:layout_marginTop="8dp"
-            android:gravity="top"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="Describe the condition and features..."
-            android:inputType="textMultiLine|textCapSentences"
-            android:padding="14dp" />
+            <EditText
+                android:id="@+id/edtEquipmentPrice"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="e.g. 25.00"
+                android:inputType="numberDecimal"
+                android:singleLine="true"
+                android:padding="14dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Daily Rental Price (CAD)"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Refundable Deposit (CAD)"
+                android:textColor="#102342"
+                android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/edtEquipmentPrice"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="e.g. 25.00"
-            android:inputType="numberDecimal"
-            android:singleLine="true"
-            android:padding="14dp" />
+            <EditText
+                android:id="@+id/edtEquipmentDeposit"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_premium_input"
+                android:hint="e.g. 50.00"
+                android:inputType="numberDecimal"
+                android:singleLine="true"
+                android:padding="14dp"
+                android:textColor="#102342"
+                android:textColorHint="#94A3B8" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Refundable Deposit (CAD)"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
+            <CheckBox
+                android:id="@+id/checkEquipmentAvailable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Available for rent"
+                android:textColor="#102342"
+                android:textSize="15sp"
+                android:buttonTint="#2563EB"
+                android:checked="true" />
 
-        <EditText
-            android:id="@+id/edtEquipmentDeposit"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="e.g. 50.00"
-            android:inputType="numberDecimal"
-            android:singleLine="true"
-            android:padding="14dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="City / Area"
-            android:textStyle="bold"
-            android:textColor="#14213D" />
-
-        <EditText
-            android:id="@+id/edtEquipmentCity"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_role_unselected"
-            android:hint="e.g. Montreal"
-            android:inputType="textCapWords"
-            android:singleLine="true"
-            android:padding="14dp" />
-
-        <CheckBox
-            android:id="@+id/checkEquipmentAvailable"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Available for rent"
-            android:textColor="#14213D"
-            android:textSize="15sp"
-            android:buttonTint="#1976D2"
-            android:checked="true" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnSaveEquipment"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="30dp"
-            android:text="Save Equipment"
+            android:layout_height="58dp"
+            android:layout_marginTop="26dp"
+            android:backgroundTint="#2563EB"
+            android:text="Publish Equipment"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="17sp"
-            android:textStyle="bold"
-            android:backgroundTint="#1976D2" />
+            android:textStyle="bold" />
 
         <ProgressBar
             android:id="@+id/progressSaveEquipment"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_gravity="center"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="Your listing will appear for customers when available."
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
 
     </LinearLayout>
 
